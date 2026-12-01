@@ -58,8 +58,53 @@
     document.querySelectorAll("#purposeSeg [data-purpose]").forEach((b) => b.classList.toggle("active", b.dataset.purpose === p));
     $("priceLabel").textContent = t(p === "rent" ? "l_price_rent" : "l_price");
   }
-  document.querySelectorAll("#purposeSeg [data-purpose]").forEach((b) => b.addEventListener("click", () => setPurpose(b.dataset.purpose)));
+  document.querySelectorAll("#purposeSeg [data-purpose]").forEach((b) => b.addEventListener("click", () => { setPurpose(b.dataset.purpose); aiRefresh(); }));
   setPurpose("sale");
+
+  /* --- اقتراح سعر بالذكاء الاصطناعي --- */
+  // الصندوق بيظهر بس لو الموديل بيقدّر النوع ده (وفيه بيانات بورسعيد)
+  async function aiRefresh() {
+    const type = $("sType").value;
+    const ok = type ? await AI.supports(purpose, type) : (await AI.status())[purpose]?.ready;
+    $("aiSellBox").classList.toggle("hidden", !ok);
+    $("aiSellOut").innerHTML = "";
+  }
+  $("sType").addEventListener("change", aiRefresh);
+  $("aiSellBtn").addEventListener("click", async () => {
+    const out = $("aiSellOut");
+    const f = {
+      purpose, type: $("sType").value, city: $("sCity").value, size: $("sSize").value,
+      beds: $("sBeds").value, baths: $("sBaths").value,
+      ...(picked ? { lat: picked[0], lng: picked[1] } : {}),
+    };
+    const missing = [["sType", f.type], ["sCity", f.city], ["sSize", Number(f.size) > 0]].filter(([, v]) => !v).map(([id]) => id);
+    if (missing.length) {
+      missing.forEach((id) => $(id).classList.add("invalid"));
+      out.innerHTML = `<div class="ai-error">${esc(t("ai_need_fields"))}</div>`;
+      $(missing[0]).focus();
+      return;
+    }
+    const btn = $("aiSellBtn");
+    btn.disabled = true;
+    out.innerHTML = `<div class="ai-loading">${esc(t("ai_loading"))}</div>`;
+    try {
+      const r = await AI.estimate(f);
+      out.innerHTML = AI.resultHTML(r, Number($("sPrice").value)) +
+        `<button type="button" class="btn btn-primary btn-sm ai-use" data-ai-use="${r.estimate}">${esc(t("ai_use_price"))}</button>`;
+      out.querySelector("[data-ai-use]").addEventListener("click", (e) => {
+        $("sPrice").value = e.currentTarget.dataset.aiUse;
+        $("sPrice").classList.remove("invalid");
+        $("sPrice").dispatchEvent(new Event("input", { bubbles: true }));
+        toast(t("ai_price_set"), "success");
+        $("sPrice").focus();
+      });
+    } catch (err) {
+      out.innerHTML = `<div class="ai-error">${esc(t(err.message))}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  aiRefresh();
 
   /* --- Location picker: بيضغط على الخريطة يحدد مكان العقار --- */
   let picked = null; // [lat, lng]
@@ -278,6 +323,7 @@
     if (l.pano) { pano = { src: l.pano, keep: true }; renderPano(); }
     if (l.video) { video = { value: "keep", preview: l.video }; renderVideo(); }
     if (hasCoords(l)) picked = [l.lat, l.lng];
+    aiRefresh();
     mapReady.then(() => { if (picked && pickerMap) { setPicked(picked); pickerMap.setView(picked, 16); } });
   }
   if (editId) {

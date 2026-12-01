@@ -85,6 +85,14 @@
           </div>
         </div>
 
+        <!-- اقتراح سعر بالذكاء الاصطناعي (بيظهر بس لو الموديل فيه بيانات بورسعيد) -->
+        <div class="ai-box ai-sell hidden" id="aiSellBox">
+          <div class="ai-box-head"><span><i class="ic icon-sparkles" aria-hidden="true"></i><span data-i18n="ai_title"></span></span><span class="ai-badge">AI</span></div>
+          <p class="ai-sub" data-i18n="ai_sub_sell"></p>
+          <button type="button" class="btn btn-dark btn-sm" id="aiSellBtn"><i class="ic icon-sparkles" aria-hidden="true"></i><span data-i18n="ai_btn_sell"></span></button>
+          <div class="ai-out" id="aiSellOut" aria-live="polite"></div>
+        </div>
+
         <div class="form-group">
           <label for="sDesc" data-i18n="l_desc"></label>
           <textarea class="input" id="sDesc" maxlength="1500" data-i18n-ph="ph_desc"></textarea>

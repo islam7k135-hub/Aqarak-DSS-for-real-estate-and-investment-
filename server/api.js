@@ -541,6 +541,21 @@ const routes = {
 const { routes: featureRoutes, hooks } = require("./features")({ fail, requireUser, str, limit });
 Object.assign(routes, featureRoutes);
 
+// تقدير الأسعار بالذكاء الاصطناعي (server/ai) — الموديل بيتحمّل أول مرة حد يطلب تقدير
+const aiSite = require("./ai/site");
+Object.assign(routes, {
+  async "GET /api/ai/status"() {
+    return aiSite.status();
+  },
+  async "POST /api/ai/estimate"({ req, body }) {
+    await limit(`ai:${clientIp(req)}`, 60, 10 * 60 * 1000);
+    try { return aiSite.estimateListing(body); } catch (e) {
+      if (e instanceof aiSite.SiteError) fail(e.status, e.message);
+      throw e;
+    }
+  },
+});
+
 // بيلاقي الـ route المناسب (بما فيها اللي فيها :id)
 function match(method, pathname) {
   const clean = pathname.replace(/\/+$/, "");
@@ -608,7 +623,14 @@ async function health(res) {
     resetEmail: process.env.RESEND_API_KEY && process.env.EMAIL_FROM ? "ok" : "off",
     videoUpload: { blob: "ok", local: "ok (local)", off: "off (needs Vercel Blob)" }[require("./video").mode()],
     google: process.env.GOOGLE_CLIENT_ID ? "ok" : "off",
+    ai: aiHealth(),
   });
+}
+function aiHealth() {
+  const s = aiSite.status();
+  if (s.error) return "off (model file missing)";
+  if (s.sale.portSaid === "found" || s.rent.portSaid === "found") return `ok (sale: ${s.sale.portSaid}, rent: ${s.rent.portSaid})`;
+  return "waiting (model has no Port Said data yet)";
 }
 
 async function handleApi(req, res, pathname) {

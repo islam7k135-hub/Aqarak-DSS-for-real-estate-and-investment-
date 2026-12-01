@@ -3,6 +3,9 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "trailingSlash": false,
+  "functions": {
+    "api/index.js": { "includeFiles": "server/ai/model.json.gz" }
+  },
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/index?__path=:path*" }
   ],

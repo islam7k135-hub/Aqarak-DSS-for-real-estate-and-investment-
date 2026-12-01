@@ -12,3 +12,6 @@ node_modules/
 .env
 .env.*
 .vercel/
+
+# ملف اختبار الذكاء الاصطناعي (بيتعمل من ai/parity_cases.py)
+ai/parity_cases.json

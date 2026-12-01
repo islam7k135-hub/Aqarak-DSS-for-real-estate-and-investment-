@@ -71,6 +71,7 @@ const ICONS = {
   trophy: LI("trophy"),
   share: LI("link"),
   calc: LI("calculator"),
+  ai: LI("sparkles"),
   play: LI("play"),
   bellPlus: LI("bell-plus"),
   history: LI("chart-line"),
@@ -1128,6 +1129,89 @@ function googleMapsLink(lat, lng) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }
 
+/* ---------- تقدير السعر بالذكاء الاصطناعي (server/ai — موديل House market AI) ---------- */
+const AI = {
+  _status: null,
+  // التقدير بيظهر بس لو الموديل فيه بيانات بورسعيد للنوع والغرض ده
+  status() {
+    if (!this._status) {
+      this._status = Api.call("GET", "/api/ai/status")
+        .catch(() => { this._status = null; return { sale: { ready: false, types: [] }, rent: { ready: false, types: [] } }; });
+    }
+    return this._status;
+  },
+  async supports(purpose, type) {
+    const p = (await this.status())[purpose];
+    return !!(p && p.ready && p.types.includes(type));
+  },
+  estimate(f) {
+    return Api.call("POST", "/api/ai/estimate", {
+      purpose: f.purpose, type: f.type, city: f.city, size: Number(f.size) || 0,
+      beds: Number(f.beds) || 0, baths: Number(f.baths) || 0,
+      ...(f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : {}),
+    });
+  },
+  money(n, r) { return `${fmtPrice(n)}${r.period === "per_month" ? ` ${t("per_month")}` : ""}`; },
+  noteText(n) {
+    if (n.code === "size_range") return t("ai_note_size", { min: fmtNum(n.min), max: fmtNum(n.max) });
+    if (n.code === "add_rooms") return t("ai_note_rooms");
+    if (n.code === "low_conf") return t("ai_note_rough");
+    if (n.code === "city_level" || n.code === "loc_unknown") return t("ai_note_city");
+    return "";
+  },
+  // مقارنة السعر المطلوب بالتقدير
+  compare(asking, r) {
+    if (!(asking > 0)) return "";
+    const pct = Math.round(((asking - r.estimate) / r.estimate) * 100);
+    let cls = "mid", text;
+    if (Math.abs(pct) < 5) { cls = "fair"; text = t("ai_vs_fair"); }
+    else if (pct > 0) { cls = asking > r.high ? "high" : "mid"; text = t("ai_vs_above", { v: pct }); }
+    else { cls = asking < r.low ? "low" : "mid"; text = t("ai_vs_below", { v: -pct }); }
+    return `<div class="ai-vs ai-vs-${cls}">${esc(text)}</div>`;
+  },
+  resultHTML(r, asking) {
+    const notes = r.notes.map((n) => AI.noteText(n)).filter(Boolean);
+    return `
+      ${r.testCity ? `<div class="ai-test">${esc(t("ai_test_mode", { city: r.testCity }))}</div>` : ""}
+      <div class="ai-main">
+        <small>${esc(t("ai_estimate"))}</small>
+        <strong dir="auto">${esc(AI.money(r.estimate, r))}</strong>
+      </div>
+      <div class="ai-range" dir="auto">${esc(t("ai_range", { low: fmtNum(r.low), high: fmtNum(r.high) }))} ${esc(t("currency"))}</div>
+      ${AI.compare(asking, r)}
+      <div class="ai-meta">
+        <span>${esc(t("ai_per_m2", { v: fmtNum(r.perM2) }))}</span>
+        <span>${esc(t("ai_accuracy", { v: Math.round(r.errorPct) }))}</span>
+      </div>
+      ${notes.length ? `<ul class="ai-notes">${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <small class="ai-disclaimer">${esc(t("ai_disclaimer"))}</small>`;
+  },
+  // صندوق التقدير في صفحة تفاصيل العقار
+  async mountDetails(box, l) {
+    if (!box || !(await AI.supports(l.purpose, l.type)) || !box.isConnected) return;
+    box.innerHTML = `
+      <div class="ai-box-head"><span>${ICONS.ai}${esc(t("ai_title"))}</span><span class="ai-badge">AI</span></div>
+      <p class="ai-sub">${esc(t("ai_sub_details"))}</p>
+      <button type="button" class="btn btn-dark btn-sm" data-ai-run>${ICONS.ai}<span>${esc(t("ai_btn"))}</span></button>
+      <div class="ai-out" data-ai-out aria-live="polite"></div>`;
+    box.classList.remove("hidden");
+    const btn = box.querySelector("[data-ai-run]");
+    const out = box.querySelector("[data-ai-out]");
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      out.innerHTML = `<div class="ai-loading">${esc(t("ai_loading"))}</div>`;
+      try {
+        const r = await AI.estimate(l);
+        out.innerHTML = AI.resultHTML(r, Number(l.price));
+        btn.remove();
+      } catch (err) {
+        btn.disabled = false;
+        out.innerHTML = `<div class="ai-error">${esc(t(err.message))}</div>`;
+      }
+    });
+  },
+};
+
 /* ---------- Property details modal ---------- */
 function openDetails(id) {
   const l = Listings.get(id);
@@ -1214,6 +1298,7 @@ function openDetails(id) {
           <div class="detail-price">${priceHTML(l)}</div>
           <div class="detail-facts">${facts.map(([v, k]) => `<div class="fact"><strong>${esc(v)}</strong><small>${esc(k)}</small></div>`).join("")}</div>
           ${investBox}
+          <div class="ai-box hidden" data-ai-box></div>
           <h3 style="margin:0 0 6px">${esc(t("description"))}</h3>
           <p style="margin:0;color:var(--ink-2);white-space:pre-line">${esc(loc(l.desc))}</p>
           ${priceHistoryHTML(l)}
@@ -1272,6 +1357,7 @@ function openDetails(id) {
     }
   });
   bindPriceChart(el);
+  AI.mountDetails(el.querySelector("[data-ai-box]"), l);
 }
 
 /* ---------- جولة 360° (Pannellum — مكتبة مجانية مفتوحة المصدر) ---------- */
