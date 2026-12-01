@@ -1172,7 +1172,7 @@ const AI = {
   resultHTML(r, asking) {
     const notes = r.notes.map((n) => AI.noteText(n)).filter(Boolean);
     return `
-      ${r.testCity ? `<div class="ai-test">${esc(t("ai_test_mode", { city: r.testCity }))}</div>` : ""}
+      ${r.rough ? `<div class="ai-test">${esc(t("ai_rough_note"))}</div>` : ""}
       <div class="ai-main">
         <small>${esc(t("ai_estimate"))}</small>
         <strong dir="auto">${esc(AI.money(r.estimate, r))}</strong>
@@ -1181,7 +1181,7 @@ const AI = {
       ${AI.compare(asking, r)}
       <div class="ai-meta">
         <span>${esc(t("ai_per_m2", { v: fmtNum(r.perM2) }))}</span>
-        <span>${esc(t("ai_accuracy", { v: Math.round(r.errorPct) }))}</span>
+        ${r.rough ? "" : `<span>${esc(t("ai_accuracy", { v: Math.round(r.errorPct) }))}</span>`}
       </div>
       ${notes.length ? `<ul class="ai-notes">${notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       <small class="ai-disclaimer">${esc(t("ai_disclaimer"))}</small>`;

@@ -1,8 +1,13 @@
 // =========================================================
 // ربط الذكاء الاصطناعي بالموقع: بيحوّل بيانات إعلان في بورسعيد لطلب يفهمه الموديل
 //
-// الموديل الحالي متدرّب على مدن تانية بس، فالتقدير بيفضل مقفول لحد ما ييجي موديل فيه بورسعيد.
-// أول ما تصدّر موديل جديد فيه بورسعيد (ai/export_model.py) كل حاجة بتشتغل لوحدها.
+// وضعين:
+// 1) الموديل فيه بيانات بورسعيد (بعد ما يتدرّب عليها ويتصدّر بـ ai/export_model.py):
+//    التقدير بيتحسب على بورسعيد والحي نفسه مباشرة.
+// 2) الموديل لسه مفيهوش بورسعيد (الوضع الحالي) — "تقدير تقريبي":
+//    الموديل بيحسب العقار كأنه في مدينة شبهها (PROXY_CITY = إسكندرية: مدينة ساحلية كبيرة
+//    فيها بيانات بيع وإيجار)، فبيطلّع أثر النوع والمساحة والأوض زي ما اتعلمه هناك،
+//    وبعدين الرقم بيتظبط على مستوى أسعار الحي في بورسعيد (PS_DISTRICT_M2 تحت).
 //
 // لو أسماء الأحياء في الداتا الجديدة مختلفة: افتح /api/ai/status هتلاقي كل حي اتعرف ولا لأ،
 // وضيف الاسم اللي في الداتا تحت في DISTRICT_NAMES.
@@ -29,9 +34,13 @@ const DISTRICT_NAMES = {
 const SITE_DISTRICTS = Object.keys(DISTRICT_NAMES);
 const PS_BOX = { minLat: 31.0, maxLat: 31.5, minLng: 32.0, maxLng: 32.6 };
 
-const IS_VERCEL = !!process.env.VERCEL;
-// للتجربة على جهازك بس: AI_TEST_CITY=alexandria بيخلّي التقدير يشتغل كأن العقار في المدينة دي
-const TEST_CITY = !IS_VERCEL && process.env.AI_TEST_CITY ? E.normName(process.env.AI_TEST_CITY) : null;
+// ---- التقدير التقريبي (لحد ما ييجي موديل فيه بورسعيد)
+const PROXY_CITY = "alexandria";
+// سعر متر الشقة (بيع) في كل حي في بورسعيد بالجنيه — نفس جدول الأحياء اللي الموقع بيستخدمه (public/js/data.js).
+// لو الأسعار اتغيّرت في السوق، عدّلها هنا والتقدير كله بيتظبط عليها.
+const PS_DISTRICT_M2 = { east: 32000, portfouad: 30000, arab: 24000, zohour: 22000, manakh: 19000, dawahy: 18000, west: 15000, south: 14000 };
+// الشقة المرجعية اللي بنقارن بيها المدينتين
+const REF = { property_type: "Apartment", size_sqm: 120, bedrooms: 3, bathrooms: 2 };
 
 const firstKnown = (names, set) => names.map(E.normName).find((n) => n && set.has(n)) || null;
 
@@ -40,6 +49,12 @@ function resolveAll() {
   if (cache) return cache;
   const b = E.getBundle();
   const out = {};
+  // سعر متر الشقة المرجعية في مدينة المقارنة (بيع) — الأساس اللي بنظبط عليه
+  let proxyRefM2 = null;
+  if (b.sale.choiceSets.city.has(PROXY_CITY)) {
+    const r = E.estimatePrice({ purpose: "sale", city: PROXY_CITY, ...REF });
+    proxyRefM2 = r.estimated_price / REF.size_sqm;
+  }
   for (const purpose of ["sale", "rent"]) {
     const p = b[purpose];
     const city = firstKnown(CITY_NAMES, p.choiceSets.city);
@@ -52,9 +67,10 @@ function resolveAll() {
       districts[key] = town ? { town } : district ? { district } : null;
     }
     const types = Object.keys(TYPE_TO_MODEL).filter((k) => p.choices.property_type.includes(TYPE_TO_MODEL[k]));
-    const testOk = TEST_CITY && p.choiceSets.city.has(TEST_CITY);
-    out[purpose] = { city, districts, types, ready: !!city || !!testOk, test: !city && !!testOk };
+    const proxy = !city && !!proxyRefM2 && p.choiceSets.city.has(PROXY_CITY);
+    out[purpose] = { city, districts, types, ready: !!city || proxy, proxy };
   }
+  out.proxyRefM2 = proxyRefM2;
   cache = out;
   return out;
 }
@@ -66,7 +82,7 @@ function status() {
   const view = (p) => ({
     ready: p.ready,
     types: p.ready ? p.types : [],
-    ...(p.test ? { testCity: TEST_CITY } : {}),
+    mode: p.city ? "port_said" : p.proxy ? `rough (like ${PROXY_CITY}, scaled to Port Said district prices)` : "off",
     portSaid: p.city ? "found" : "not in the data yet",
     districts: Object.fromEntries(SITE_DISTRICTS.map((k) => [k, p.districts[k] ? Object.values(p.districts[k])[0] : null])),
   });
@@ -86,8 +102,8 @@ const int0 = (v) => {
 function estimateListing(body) {
   const purpose = body.purpose === "rent" ? "rent" : body.purpose === "sale" ? "sale" : null;
   if (!purpose) throw new SiteError(400, "err_generic");
-  let r;
-  try { r = resolveAll()[purpose]; } catch (e) { throw new SiteError(503, "err_ai_unavailable"); }
+  let all, r;
+  try { all = resolveAll(); r = all[purpose]; } catch (e) { throw new SiteError(503, "err_ai_unavailable"); }
   if (!r.ready) throw new SiteError(503, "err_ai_unavailable");
   const modelType = TYPE_TO_MODEL[body.type];
   if (!modelType || !r.types.includes(body.type)) throw new SiteError(400, "err_ai_type");
@@ -102,8 +118,8 @@ function estimateListing(body) {
     if (beds !== null) req.bedrooms = beds;
     if (baths !== null) req.bathrooms = baths;
   }
-  if (r.test) {
-    req.city = TEST_CITY;
+  if (r.proxy) {
+    req.city = PROXY_CITY; // من غير إحداثيات: إحداثيات بورسعيد هتبقى برّه بيانات المدينة دي
   } else {
     req.city = r.city;
     Object.assign(req, r.districts[body.city] || {});
@@ -118,21 +134,30 @@ function estimateListing(body) {
     if (e instanceof E.BadInput) throw new SiteError(400, "err_ai_unavailable");
     throw e;
   }
-  const notes = res.notes.slice();
-  // الحي مش في الداتا → التقدير على مستوى المدينة كلها
-  if (!r.test && !r.districts[body.city]) notes.push({ code: "city_level" });
+  let { estimated_price: est, low, high } = res;
+  let notes = res.notes.slice();
+  if (r.proxy) {
+    // نفس شكل الأسعار اللي الموديل اتعلمه، بس على مستوى أسعار الحي في بورسعيد
+    const factor = PS_DISTRICT_M2[body.city] / all.proxyRefM2;
+    const step = purpose === "sale" ? 1000 : 100;
+    const scale = (x) => Math.max(step, Math.round((x * factor) / step) * step);
+    est = scale(est); low = scale(low); high = scale(high);
+    notes = notes.filter((n) => n.code !== "loc_unknown");
+  } else if (!r.districts[body.city]) {
+    notes.push({ code: "city_level" }); // الحي مش في الداتا → التقدير على مستوى بورسعيد كلها
+  }
   return {
     purpose,
     period: res.period,
-    estimate: res.estimated_price,
-    low: res.low,
-    high: res.high,
-    perM2: res.price_per_sqm,
+    estimate: est,
+    low,
+    high,
+    perM2: Math.round(est / size),
     errorPct: res.typical_error_pct,
     detail: res.detail_level,
     notes,
-    ...(r.test ? { testCity: TEST_CITY } : {}),
+    rough: r.proxy,
   };
 }
 
-module.exports = { status, estimateListing, SiteError, TYPE_TO_MODEL };
+module.exports = { status, estimateListing, SiteError, TYPE_TO_MODEL, PS_DISTRICT_M2 };

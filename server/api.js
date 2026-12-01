@@ -630,7 +630,8 @@ function aiHealth() {
   const s = aiSite.status();
   if (s.error) return "off (model file missing)";
   if (s.sale.portSaid === "found" || s.rent.portSaid === "found") return `ok (sale: ${s.sale.portSaid}, rent: ${s.rent.portSaid})`;
-  return "waiting (model has no Port Said data yet)";
+  if (s.sale.ready || s.rent.ready) return "ok (rough mode: model has no Port Said data yet)";
+  return "off";
 }
 
 async function handleApi(req, res, pathname) {
