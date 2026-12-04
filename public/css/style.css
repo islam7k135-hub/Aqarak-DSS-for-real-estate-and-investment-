@@ -1,27 +1,18 @@
-/* =========================================================
-   عقارك | Aqarak — Main stylesheet
-   الموقع Dark بالكامل: خلفية سودا + نص أبيض + أصفر #F5C518
-   كل الألوان متعرّفة هنا بس — غيّرها من هنا لو عايز.
-   ========================================================= */
-
 :root {
-  /* الأصفر (اللون الأساسي) */
   --yellow: #F5C518;
-  --yellow-dark: #F5C518;               /* أيقونات ونصوص مميزة */
-  --yellow-hover: #E3B40C;              /* الزرار الأصفر مع الماوس */
-  --yellow-soft: rgba(245, 197, 24, .16);   /* خلفية صفرا شفافة */
+  --yellow-dark: #F5C518;
+  --yellow-hover: #E3B40C;
+  --yellow-soft: rgba(245, 197, 24, .16);
   --yellow-softer: rgba(245, 197, 24, .08);
-  --yellow-line: rgba(245, 197, 24, .4);    /* حدود صفرا خفيفة */
-  --on-accent: #141414;                 /* النص اللي فوق الأصفر */
+  --yellow-line: rgba(245, 197, 24, .4);
+  --on-accent: #141414;
 
-  /* الأسود */
-  --bg: #0F0F0F;                        /* خلفية الصفحة */
-  --bg-soft: #1A1A1A;                   /* أقسام بديلة / حقول */
-  --surface: #1A1A1A;                   /* الكروت والقوائم */
-  --surface-2: #232326;                 /* hover / عناصر فوق الكروت */
-  --fill-dark: #0A0A0A;                 /* أزرار وعلامات سودا */
+  --bg: #0F0F0F;
+  --bg-soft: #1A1A1A;
+  --surface: #1A1A1A;
+  --surface-2: #232326;
+  --fill-dark: #0A0A0A;
 
-  /* النصوص */
   --ink: #FFFFFF;
   --ink-2: rgba(255, 255, 255, .82);
   --muted: #A1A1AA;
@@ -65,7 +56,6 @@ button { cursor: pointer; }
 
 .hidden { display: none !important; }
 
-/* أيقونات Font Awesome */
 .ic { display: inline-grid; place-items: center; line-height: 1; flex-shrink: 0; }
 [dir="rtl"] .icon-log-out,
 [dir="rtl"] .icon-external-link { transform: scaleX(-1); }
@@ -88,7 +78,6 @@ button { cursor: pointer; }
 .contact-list li { display: flex; align-items: center; gap: 8px; color: var(--muted); font-weight: 600; }
 .contact-list .ic { color: var(--yellow-dark); width: 18px; }
 
-/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -119,7 +108,6 @@ button { cursor: pointer; }
 .btn-sm { padding: 7px 14px; font-size: 13px; }
 .btn[disabled] { opacity: .6; pointer-events: none; }
 
-/* ---------- Header ---------- */
 .site-header {
   position: sticky;
   top: 0;
@@ -143,7 +131,6 @@ button { cursor: pointer; }
   flex-shrink: 0;
 }
 .brand-logo { height: 41px; width: auto; }
-/* زي اللوجو الأصلي: الرمز على الشمال والاسم على اليمين */
 [dir="rtl"] .brand { flex-direction: row-reverse; }
 .brand-name { font-size: 25px; letter-spacing: -.2px; line-height: 1; }
 .brand-mark {
@@ -207,7 +194,6 @@ button { cursor: pointer; }
 }
 .menu-toggle .ic { width: 22px; height: 22px; font-size: 19px; }
 
-/* user menu */
 .user-menu { position: relative; }
 .user-btn {
   display: flex;
@@ -277,7 +263,6 @@ button { cursor: pointer; }
   margin-top: 4px;
 }
 
-/* ---------- Hero ---------- */
 .hero {
   position: relative;
   padding: 64px 0 90px;
@@ -353,7 +338,6 @@ button { cursor: pointer; }
 .hero-float.f1 { bottom: 22px; inset-inline-start: 22px; }
 .hero-float.f2 { top: 22px; inset-inline-end: 22px; }
 
-/* ---------- Search box ---------- */
 .search-box {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -394,7 +378,6 @@ button { cursor: pointer; }
 }
 .search-row .btn { border-radius: 12px; padding-inline: 26px; }
 
-/* ---------- Sections ---------- */
 .section { padding: 80px 0; }
 .section-soft { background: var(--bg-soft); }
 .section-head {
@@ -407,7 +390,6 @@ button { cursor: pointer; }
 .section-head h2 { font-size: clamp(24px, 3vw, 34px); margin: 0; font-weight: 800; }
 .section-head p { margin: 6px 0 0; color: var(--muted); }
 
-/* stats */
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -437,7 +419,6 @@ button { cursor: pointer; }
 .stat strong { font-size: 28px; font-weight: 800; display: block; line-height: 1.1; }
 .stat span { color: var(--muted); font-weight: 600; }
 
-/* categories */
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -463,13 +444,11 @@ button { cursor: pointer; }
 .cat-card strong { display: block; font-size: 16px; }
 .cat-card small { color: var(--muted); font-weight: 600; }
 
-/* ---------- Property cards ---------- */
 .prop-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
 }
-/* زرار "عرض المزيد" تحت العقارات */
 .more-wrap { display: flex; justify-content: center; margin-top: 28px; }
 .more-wrap.hidden { display: none; }
 .more-wrap .btn { min-width: 240px; }
@@ -524,7 +503,6 @@ button { cursor: pointer; }
 }
 .fav-btn:hover { transform: scale(1.08); }
 .fav-btn .ic { width: 19px; height: 19px; font-size: 17px; color: var(--ink); }
-/* القلب: فاضي (regular) ← مليان (solid) لما يكون في المفضلة */
 .fav-btn.on { background: var(--danger); }
 .fav-btn.on .ic { color: #fff; }
 .fav-text-btn.on { color: var(--danger); }
@@ -559,7 +537,6 @@ button { cursor: pointer; }
 .prop-meta span { display: inline-flex; align-items: center; gap: 6px; }
 .prop-meta .ic { width: 17px; height: 17px; font-size: 14px; color: var(--yellow-dark); }
 
-/* ---------- Roles ---------- */
 .roles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .role-card {
   background: var(--surface);
@@ -588,7 +565,6 @@ button { cursor: pointer; }
   background: var(--yellow-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D99E00' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center / 11px no-repeat;
 }
 
-/* ---------- CTA ---------- */
 .cta {
   background: var(--yellow);
   border-radius: 28px;
@@ -613,7 +589,6 @@ button { cursor: pointer; }
 .cta p { margin: 0; color: var(--ink-2); font-weight: 600; }
 .cta .btn { position: relative; z-index: 1; }
 
-/* ---------- Footer ---------- */
 .site-footer {
   border-top: 1px solid var(--line);
   padding: 50px 0 24px;
@@ -639,7 +614,6 @@ button { cursor: pointer; }
   text-align: center;
 }
 
-/* ---------- Page header ---------- */
 .page-head {
   padding: 40px 0 28px;
   background: linear-gradient(180deg, var(--yellow-softer), #fff);
@@ -666,7 +640,6 @@ button { cursor: pointer; }
 }
 .seg .active { background: var(--yellow); color: var(--on-accent); }
 
-/* ---------- Listings layout ---------- */
 .listing-layout {
   display: grid;
   grid-template-columns: 280px 1fr;
@@ -764,7 +737,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .listing-layout .prop-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 .listing-layout > section, .settings-layout > section { min-width: 0; }
 
-/* ---------- Modal ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -846,7 +818,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 }
 .contact-card .owner { display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .contact-card small { color: var(--muted); display: block; font-weight: 600; }
-/* تقدير السعر بالذكاء الاصطناعي (نافذة العقار + صفحة إضافة عقار) */
 .ai-box {
   background: linear-gradient(135deg, rgba(139, 108, 255, .13), transparent 70%), var(--bg-soft);
   border: 1px solid rgba(139, 108, 255, .35);
@@ -879,7 +850,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .ai-test { font-size: 12px; font-weight: 800; color: #F0A23B; background: rgba(240, 162, 59, .12); border: 1px dashed rgba(240, 162, 59, .5); border-radius: 10px; padding: 6px 10px; }
 .ai-use { justify-self: start; }
 .ai-sell { margin: 4px 0 18px; }
-/* تحليل الاستثمار في نافذة العقار (للمستثمر بس) */
 .inv-box {
   background: linear-gradient(135deg, rgba(52, 199, 123, .10), transparent 70%), var(--bg-soft);
   border: 1px solid rgba(52, 199, 123, .30);
@@ -905,7 +875,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .inv-grade.g-weak { color: var(--danger); background: rgba(255, 90, 90, .10); border-color: rgba(255, 90, 90, .32); }
 @media (max-width: 640px) { .inv-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ---------- Toast ---------- */
 .toast-wrap {
   position: fixed;
   bottom: 22px;
@@ -938,7 +907,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .toast.success::before { background: #3ad07f; }
 .toast.error::before { background: #ff6b6b; }
 
-/* ---------- Auth ---------- */
 .auth-page {
   min-height: calc(100vh - var(--header-h));
   display: grid;
@@ -1090,7 +1058,6 @@ textarea.input { min-height: 120px; resize: vertical; }
   margin-bottom: 14px;
 }
 
-/* ---------- Sell page ---------- */
 .sell-layout {
   display: grid;
   grid-template-columns: 1fr 360px;
@@ -1169,12 +1136,10 @@ textarea.input { min-height: 120px; resize: vertical; }
 .gate p { color: var(--muted); margin: 0 0 20px; }
 .gate .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-/* ---------- Shared small bits ---------- */
 .hint { display: block; color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 6px; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .sub { color: var(--muted); }
 
-/* ---------- Stepper (خطوات التسجيل) ---------- */
 .stepper {
   list-style: none;
   margin: 0 0 22px;
@@ -1233,7 +1198,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .gender-picker input:checked + label { border-color: var(--yellow); background: var(--yellow-softer); }
 .gender-picker input:focus-visible + label { box-shadow: 0 0 0 4px var(--yellow-soft); }
 
-/* ---------- Preferences ---------- */
 .prefs-page { padding: 40px 0 60px; background: linear-gradient(180deg, var(--yellow-softer), #fff 320px); min-height: calc(100vh - var(--header-h)); }
 .prefs-card {
   max-width: 680px;
@@ -1334,7 +1298,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 }
 .match-chip .ic { width: 13px; height: 13px; font-size: 11px; }
 
-/* quick type filter */
 .type-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; scrollbar-width: thin; }
 .type-chips button {
   display: inline-flex;
@@ -1354,7 +1317,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .type-chips button.active { background: var(--fill-dark); border-color: var(--fill-dark); color: #fff; }
 .type-chips button.active .ic { color: var(--yellow); }
 
-/* ---------- Settings ---------- */
 .settings-layout {
   display: grid;
   grid-template-columns: 270px 1fr;
@@ -1403,7 +1365,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .account-row p { margin: 2px 0 0; color: var(--muted); font-weight: 600; font-size: 14px; }
 .account-row.danger strong { color: var(--danger); }
 
-/* ---------- Admin dashboard ---------- */
 .admin-area { padding-block: 28px 60px; }
 .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
 .kpis .stat { box-shadow: none; }
@@ -1490,7 +1451,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .kv dt { color: var(--muted); font-weight: 700; }
 .kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 
-/* ---------- Maps (GIS) ---------- */
 .detail-map {
   border-radius: 14px;
   overflow: hidden;
@@ -1620,7 +1580,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .map-legend .dot.sale { background: var(--fill-dark); }
 .map-legend .dot.rent { background: var(--yellow); }
 
-/* علامة السعر على الخريطة */
 .map-price {
   display: inline-flex;
   align-items: center;
@@ -1658,7 +1617,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .leaflet-html-pin .map-price { transform: translate(-50%, calc(-100% - 7px)); }
 .leaflet-html-pin .map-price:hover, .leaflet-html-pin .map-price.active { transform: translate(-50%, calc(-100% - 7px)) scale(1.12); }
 .leaflet-container { font-family: var(--font); }
-/* لما الخريطة بعيدة والعقارات كتير: كل عقار نقطة صغيرة (قرّب عشان تشوف الأسعار) */
 .map-compact .map-price:not(.active) {
   width: 14px; height: 14px; padding: 0; gap: 0;
   font-size: 0; border-width: 2px;
@@ -1669,7 +1627,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .map-compact .leaflet-html-pin .map-price:not(.active):hover { transform: translate(-50%, -50%) scale(1.5); }
 .map-compact .map-price:not(.active):hover { transform: scale(1.5); }
 
-/* ---------- Hero video (فيديو الخلفية) ---------- */
 .hero-video {
   position: relative;
   min-height: min(80vh, 760px);
@@ -1752,7 +1709,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 }
 .video-toggle:hover { background: rgba(0,0,0,.55); }
 
-/* صفحة الدخول: نفس الفيديو في الجانب */
 .auth-side { background: #141416; color: #fff; isolation: isolate; }
 .auth-side::before, .auth-side::after { display: none; }
 .auth-side .hero-overlay { background: linear-gradient(180deg, rgba(15,15,18,.5), rgba(15,15,18,.88)); }
@@ -1761,7 +1717,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .auth-side p { color: rgba(255,255,255,.85); }
 .auth-side li span { background: var(--yellow); color: var(--on-accent); }
 
-/* ---------- Custom dropdowns (قوائم الاختيار) ---------- */
 .ui-native {
   position: absolute !important;
   width: 1px !important; height: 1px !important;
@@ -1859,7 +1814,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .ui-opt-check { color: var(--yellow-dark); font-size: 13px; opacity: 0; margin-inline-start: 12px; }
 .ui-option.selected .ui-opt-check { opacity: 1; }
 
-/* موبايل: القائمة بتطلع من تحت */
 .ui-sheet-backdrop {
   position: fixed;
   inset: 0;
@@ -1888,7 +1842,6 @@ textarea.input { min-height: 120px; resize: vertical; }
 .ui-sheet-head strong { font-size: 17px; }
 .ui-select-menu.sheet .ui-option { padding: 12px 10px; font-size: 16px; }
 
-/* لمسات عامة */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
@@ -1897,13 +1850,11 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .input:focus-visible { outline: none; }
 ::selection { background: var(--yellow-soft); color: var(--ink); }
 
-/* ---------- Motion: حركة الأزرار ---------- */
 :root {
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
-/* 1) الخلفية اللي بتتزحلق بين التابات */
 .has-indicator { position: relative; isolation: isolate; }
 .seg-indicator {
   position: absolute;
@@ -1924,13 +1875,11 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .has-indicator > button,
 .has-indicator > a { position: relative; transition: color .3s var(--ease-out); }
 .has-indicator > .active { background: transparent !important; box-shadow: none !important; }
-/* لون الخلفية حسب نوع المجموعة */
 .search-tabs .seg-indicator { background: var(--fill-dark); }
 .auth-tabs .seg-indicator { background: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
 .settings-tabs .seg-indicator { background: var(--yellow-soft); border-radius: 10px; }
 .settings-tabs > button.active { color: var(--ink); }
 
-/* 2) الأزرار: ترتفع سنة مع الماوس وتنضغط مع الضغطة */
 .btn {
   transition:
     background .25s var(--ease-out),
@@ -1979,7 +1928,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .cat-card:hover .ico { transform: scale(1.08) rotate(-4deg); background: var(--yellow); }
 .main-nav a:active { transform: scale(.96); }
 
-/* 3) موجة مكان الضغطة */
 .has-ripple { position: relative; overflow: hidden; }
 .ripple {
   position: absolute;
@@ -1993,7 +1941,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 }
 @keyframes ripple { to { transform: scale(1); opacity: 0; } }
 
-/* 4) القلب لما يتضاف للمفضلة */
 .fav-btn .ic, .fav-text-btn .ic { transition: color .2s, transform .2s; }
 .fav-btn.on .ic, .fav-text-btn.on .ic { animation: heartPop .45s var(--ease-spring); }
 @keyframes heartPop {
@@ -2003,7 +1950,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
   100% { transform: scale(1); }
 }
 
-/* 5) تبديل المحتوى (فورم الدخول/الحساب، تابات الإعدادات ولوحة التحكم) يظهر بنعومة */
 #loginForm:not(.hidden), #signupForm:not(.hidden), #viewForgot:not(.hidden),
 .settings-panel:not(.hidden), #panel-overview:not(.hidden), #panel-users:not(.hidden), #panel-listings:not(.hidden),
 #suStep1:not(.hidden), #suStep2:not(.hidden), .wizard {
@@ -2011,7 +1957,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 }
 @keyframes panelIn { from { opacity: 0; transform: translateY(8px); } }
 
-/* ---------- علامة المفضلة في الهيدر ---------- */
 .fav-link {
   position: relative;
   width: 42px;
@@ -2053,7 +1998,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 
 .main-nav .nav-lang { display: none; }
 
-/* ---------- جرس الإشعارات ---------- */
 .notif-menu { position: relative; }
 .notif-btn .icon-bell-ring { color: var(--yellow); }
 .notif-menu.open .notif-btn { border-color: var(--yellow); background: var(--yellow-softer); }
@@ -2143,7 +2087,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
   transition: background .15s;
 }
 .np-item:hover { background: var(--surface-2); }
-/* خط رفيع بين الإشعارات بدل الكتل المليانة */
 .np-item + .np-item::before {
   content: "";
   position: absolute;
@@ -2153,7 +2096,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
   background: var(--line);
 }
 .np-item:hover::before, .np-item:hover + .np-item::before { opacity: 0; }
-/* نقطة صفرا صغيرة على أيقونة الإشعار الجديد */
 .np-item.unread::after {
   content: "";
   position: absolute;
@@ -2217,7 +2159,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 }
 .np-empty strong { color: var(--ink); }
 
-/* إيد بتسلّم جنب عناوين الترحيب */
 .wave-ico {
   display: inline-grid;
   place-items: center;
@@ -2238,7 +2179,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
   40% { transform: rotate(-6deg); }
   50% { transform: rotate(8deg); }
 }
-/* ---------- الفوتر الأسود ---------- */
 :root { --black: #121214; --on-black: rgba(255,255,255,.72); --line-dark: rgba(255,255,255,.1); }
 .site-footer {
   background: var(--black);
@@ -2248,7 +2188,6 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
   padding-top: 60px;
 }
 .site-footer .brand-name { color: #fff; }
-/* اللوجو في الفوتر على قد مقاسه، فبيبدأ من نفس ناحية الكلام اللي تحته (يمين في العربي) */
 .site-footer .brand { width: fit-content; }
 .site-footer h4 { color: #fff; }
 .site-footer p { color: var(--on-black); }
@@ -2258,21 +2197,14 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .site-footer .footer-bottom { border-top-color: var(--line-dark); color: rgba(255,255,255,.5); }
 .site-footer .socials a { border-color: rgba(255,255,255,.16); color: #fff; }
 .site-footer .socials a:hover { background: var(--yellow); border-color: var(--yellow); color: var(--on-accent); }
-/* مسافة قبل الفوتر */
 main + .site-footer { margin-top: 40px; }
 
-/* =========================================================
-   DARK THEME — تفاصيل التصميم الغامق
-   ========================================================= */
-
-/* --- نص غامق فوق أي خلفية صفرا --- */
 .avatar, .role-card .ico, .cta, .cta h2, .match-chip, .hero-chip .ico, .fav-count, .prefs-cta .ico,
 .stepper li.active span, .opt.active .ico, .opt.active .tick, .role-option input:checked + label .ico,
 .cat-card:hover .ico, .btn-primary, .btn-primary:hover, .btn-primary .ic { color: var(--on-accent); }
 .cta p { color: rgba(20, 20, 20, .72); }
 .role-card .ico { background: var(--yellow); }
 
-/* --- الهيدر: شفاف فوق الهيرو، وبيغمق لما تنزل --- */
 .site-header {
   background: rgba(15, 15, 15, .55);
   border-bottom: 1px solid transparent;
@@ -2285,7 +2217,7 @@ main + .site-footer { margin-top: 40px; }
   border-bottom-color: var(--line);
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
-.brand-logo { height: 53px; }           /* اللوجو أكبر 30% */
+.brand-logo { height: 53px; }
 .brand-name { font-size: 30px; }
 .main-nav { gap: 10px; margin-inline-start: 22px; }
 .main-nav a { color: var(--ink-2); position: relative; }
@@ -2301,19 +2233,17 @@ main + .site-footer { margin-top: 40px; }
   background: var(--yellow);
 }
 
-/* --- الهيرو --- */
 .hero-video { min-height: min(84vh, 780px); padding: 70px 0 96px; background: var(--bg); }
-.hero-bg { filter: saturate(.65) sepia(.28) brightness(.88); }   /* بيشيل اللون الأزرق/الأخضر من الفيديو */
+.hero-bg { filter: saturate(.65) sepia(.28) brightness(.88); }
 .hero-overlay, [dir="ltr"] .hero-overlay {
   background: linear-gradient(180deg, rgba(26, 17, 8, .70) 0%, rgba(26, 17, 8, .70) 72%, var(--bg) 100%);
 }
 .hero-video h1 {
-  font-size: clamp(28px, 4.2vw, 44px);   /* أصغر 20% */
+  font-size: clamp(28px, 4.2vw, 44px);
   text-shadow: 0 2px 14px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .4);
 }
 .hero-video .lead { margin-bottom: 40px; font-size: 17px; }
 
-/* --- كارت البحث: زجاج غامق --- */
 .hero-video .search-box {
   margin-top: 8px;
   background: rgba(18, 18, 18, .8);
@@ -2336,7 +2266,6 @@ main + .site-footer { margin-top: 40px; }
 .search-tabs button { color: var(--muted); }
 .search-tabs button.active, .hero-video .search-box .search-tabs button.active { color: var(--on-accent); }
 
-/* --- شريط الأرقام: ليه خلفية خاصة بيه --- */
 .stats-band { background: var(--bg-soft); border-block: 1px solid var(--line); padding: 34px 0; }
 .stats-band .stats { margin-top: 0; gap: 0; }
 .stats-band .stat { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 6px 28px; }
@@ -2346,7 +2275,6 @@ main + .site-footer { margin-top: 40px; }
 .stats-band .stat .lbl { display: block; color: var(--muted); font-weight: 700; font-size: 14px; margin-bottom: 2px; }
 .stats-band .stat strong { font-size: 34px; }
 
-/* --- كروت العقارات --- */
 .prop-card {
   border-radius: 12px;
   border: 1px solid var(--line);
@@ -2374,7 +2302,6 @@ main + .site-footer { margin-top: 40px; }
 .prop-media .verified-badge { position: absolute; top: 44px; inset-inline-start: 12px; }
 .verified-badge .ic { font-size: 12px; }
 
-/* --- أزرار وعناصر فوق الصور والخلفيات الغامقة --- */
 .fav-btn { background: rgba(10, 10, 10, .6); backdrop-filter: blur(6px); }
 .fav-btn .ic { color: #fff; }
 .modal-backdrop { background: rgba(0, 0, 0, .72); }
@@ -2393,25 +2320,21 @@ main + .site-footer { margin-top: 40px; }
 .card .input, .card .ui-select-trigger.input, .filters .input, .filters .ui-select-trigger.input,
 .modal .input, .prefs-card .input { background: #141414; }
 
-/* --- التابات --- */
 .seg, .auth-tabs { background: var(--bg-soft); border-color: var(--line); }
 .seg > .active, .auth-tabs > .active { color: var(--on-accent) !important; }
 .auth-tabs .seg-indicator { background: var(--yellow); box-shadow: none; }
 .type-chips button.active, .tool-btn.active { background: var(--yellow); border-color: var(--yellow); color: var(--on-accent); }
 .type-chips button.active .ic, .tool-btn.active .ic { color: var(--on-accent); }
 
-/* --- القوايم --- */
 .user-dropdown, .ui-select-menu { border-color: var(--line); }
 .user-dropdown a:hover, .user-dropdown button:hover { background: var(--surface-2); }
 .ui-option.active { background: var(--surface-2); }
 .ui-option.active .ui-opt-ico { background: var(--surface); }
 
-/* --- أيقونات صفرا --- */
 .cat-card .ico .ic, .stat .ico .ic, .gate .ico .ic, .auth-side li span .ic { color: var(--yellow); }
 .auth-side li span .ic { color: var(--on-accent); }
 .cat-card:hover .ico .ic { color: var(--on-accent); }
 
-/* --- الصفحات والأقسام --- */
 .page-head {
   background:
     radial-gradient(circle at 12% 120%, rgba(245, 197, 24, .18), transparent 45%),
@@ -2425,12 +2348,11 @@ main + .site-footer { margin-top: 40px; }
 .site-footer { background: var(--fill-dark); border-top: 1px solid var(--line); }
 .fav-count { border-color: var(--bg); }
 
-/* --- قوايم كارت البحث (الحي / نوع العقار) --- */
 .ui-select-menu.in-search {
-  z-index: 40;                             /* تحت الهيدر (50) وفوق محتوى الهيرو */
+  z-index: 40;
   max-height: 220px;
   overflow-y: auto;
-  scrollbar-width: none;                   /* سكرول من غير شريط ظاهر */
+  scrollbar-width: none;
   background: rgba(26, 26, 26, .95);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -2473,8 +2395,6 @@ main + .site-footer { margin-top: 40px; }
 .ui-select-menu.in-search .ui-option.active:not(.selected) .ui-opt-ico { color: #fff; }
 .ui-select-menu.in-search .ui-opt-check { font-size: 12px; color: var(--yellow); }
 
-/* --- ظهور الكتابة بنعومة (Motion blur) --- */
-/* الكلام مايبانش لحد ما الحركة تجهز (ولو حصل أي مشكلة بيظهر بعد ثانيتين لوحده) */
 html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-card h1, .auth-side h2, .prefs-card h1, .cta h2, .map-side-head h1, .wiz-q, .gate h2,
   .hero-video .lead, .hero-video .badge, .section-head p, .page-head p, .auth-card .sub, .auth-side p, .auth-side .badge, .prefs-card > .sub, .cta p, .map-side-head p) {
   opacity: 0;
@@ -2483,7 +2403,7 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 @keyframes fxSafety { to { opacity: 1; } }
 
 :root { --fx-dur: .85s; --fx-step: 75ms; --fx-blur: 12px; --fx-shift: -16px; }
-[dir="rtl"] { --fx-shift: 16px; }   /* الكلمة بتيجي من اتجاه القراءة */
+[dir="rtl"] { --fx-shift: 16px; }
 
 .fx-word, .fx-unit {
   opacity: 0;
@@ -2508,20 +2428,17 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 }
 .fx-block.fx-on { opacity: 1; filter: blur(0); transform: none; }
 
-/* --- الرسائل (Toast) بأيقونة بدل الإيموجي --- */
 .toast::before { display: none; }
 .toast .ic { font-size: 19px; color: var(--yellow); flex-shrink: 0; }
 .toast.success .ic { color: var(--success); }
 .toast.error .ic { color: var(--danger); }
 
-/* --- خريطة OpenStreetMap بشكل غامق (العلامات نفسها مش بتتأثر) --- */
 .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) saturate(.55); }
 .leaflet-container, #map, .picker-map { background: #1a1a1a; }
 .leaflet-control-zoom a { background: var(--surface) !important; color: #fff !important; border-color: var(--line) !important; }
 .leaflet-control-attribution { background: rgba(15, 15, 15, .75) !important; color: var(--muted) !important; }
 .leaflet-control-attribution a { color: var(--yellow) !important; }
 
-/* --- حركة ناعمة للأقسام وانت بتنزل --- */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
 .reveal.in { opacity: 1; transform: none; }
 
@@ -2533,8 +2450,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
   .brand-name { font-size: 22px; }
 }
 
-/* ---------- Responsive ---------- */
-/* القائمة بتتحول لزرار ☰ قبل ما تزحم الهيدر */
 @media (max-width: 1140px) {
   .menu-toggle { display: grid; }
   .main-nav {
@@ -2600,7 +2515,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
   .settings-layout { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: repeat(2, 1fr); }
   .dash-grid { grid-template-columns: 1fr; }
-  /* موبايل: العنوان والأدوات فوق الخريطة، والنتايج تحتها */
   .map-page { grid-template-columns: 1fr; height: auto; gap: 12px; padding-bottom: 28px; }
   .map-side { display: contents; }
   .map-side > * { margin-inline: 16px; }
@@ -2629,7 +2543,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
   .brand-name { font-size: 22px; }
   .lang-btn { padding: 0; width: 40px; height: 40px; justify-content: center; }
   .fav-link { width: 40px; height: 40px; font-size: 16px; }
-  /* زرار اللغة بيتنقل جوه قايمة ☰ عشان الهيدر يكفي */
   .header-actions .lang-btn-top { display: none; }
   .main-nav .nav-lang { display: inline-flex; margin-top: 6px; background: var(--surface-2); border-radius: 12px; }
   .notif-panel {
@@ -2684,9 +2597,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
   .table-tools .count { margin-inline-start: 0; }
 }
 
-/* =========================================================
-   جولة 360°
-   ========================================================= */
 .pano-chip {
   position: absolute;
   top: 56px;
@@ -2729,7 +2639,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 [dir="rtl"] .pano-head { margin: 0 0 12px 44px; }
 .pano-head .ic { color: var(--yellow); font-size: 18px; }
 .pano-head span { color: var(--muted); font-weight: 600; font-size: 14px; }
-/* (المكتبة بتحط height:100% — فلازم selector أقوى) */
 .pano-wrap .pano-view { height: min(68vh, 620px) !important; border-radius: 14px; overflow: hidden; background: #000; position: relative; }
 .pano-view .map-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-weight: 700; }
 .pano-hint { display: block; margin-top: 10px; color: var(--muted); font-weight: 600; text-align: center; }
@@ -2738,9 +2647,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 .dropzone.busy { opacity: .6; pointer-events: none; }
 .optional { color: var(--muted); font-weight: 600; font-size: 13px; }
 
-/* =========================================================
-   سجل السعر
-   ========================================================= */
 .price-history { margin-top: 24px; border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: var(--bg-soft); }
 .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 .ph-head h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
@@ -2779,9 +2685,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 .ph-chip.down { background: rgba(52, 199, 123, .14); color: var(--success); }
 .ph-chip.up { background: var(--yellow-soft); color: var(--yellow); }
 
-/* =========================================================
-   البحث المحفوظ
-   ========================================================= */
 .save-search-btn .ic { color: var(--yellow); }
 .saved-searches { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
 .saved-searches h4 { margin: 0 0 4px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
@@ -2798,9 +2701,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 .ss-empty { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; }
 .ss-summary { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 700; margin-bottom: 14px; }
 
-/* =========================================================
-   الرسايل
-   ========================================================= */
 .chat-link.has-unread { color: var(--yellow); border-color: var(--yellow-line); }
 .chat-note { display: flex; align-items: flex-start; gap: 6px; color: var(--muted); font-size: 12.5px; line-height: 1.6; }
 .chat-note .ic { margin-top: 3px; flex-shrink: 0; }
@@ -2918,12 +2818,9 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
   .pano-btn { padding: 9px 13px; font-size: 13px; }
 }
 @media (max-width: 420px) {
-  .header-actions .chat-link { display: none; } /* موجودة في قايمة الحساب */
+  .header-actions .chat-link { display: none; }
 }
 
-/* =========================================================
-   علامات وأزرار الوسائط (360° + فيديو)
-   ========================================================= */
 .media-chips { position: absolute; top: 56px; inset-inline-end: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .media-chips .pano-chip { position: static; }
 .media-btns { position: absolute; bottom: 14px; inset-inline-start: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -2931,7 +2828,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 .video-view { position: relative; aspect-ratio: 16 / 9; max-height: 70vh; border-radius: 14px; overflow: hidden; background: #000; }
 .video-view iframe, .video-view video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
 
-/* فورم الإعلان: الفيديو */
 .video-progress { position: relative; height: 34px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--line); overflow: hidden; margin-top: 10px; }
 .video-progress span { position: absolute; inset-block: 0; inset-inline-start: 0; width: 0; background: var(--yellow-soft); transition: width .2s; }
 .video-progress small { position: relative; display: grid; place-items: center; height: 100%; font-weight: 700; color: var(--ink-2); }
@@ -2944,9 +2840,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 .video-preview iframe, .video-preview video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .my-item .mi-actions .btn { padding-inline: 10px; }
 
-/* =========================================================
-   المقارنة
-   ========================================================= */
 .prop-price-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cmp-btn {
   display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
@@ -2961,7 +2854,6 @@ html:not(.fx-init) :is(.hero-video h1, .section-head h2, .page-head h1, .auth-ca
 .cmp-text-btn.on { color: var(--yellow); }
 .cmp-text-btn .ic { color: var(--yellow); }
 
-/* شريط المقارنة تحت الشاشة */
 .cmp-tray {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 90;
   background: rgba(20, 20, 22, .96); backdrop-filter: blur(10px);
@@ -2987,7 +2879,6 @@ body.has-cmp-tray .toast-wrap { bottom: 104px; }
 .cmp-actions { display: flex; gap: 8px; flex-shrink: 0; }
 .cmp-actions .btn.disabled { opacity: .5; }
 
-/* صفحة المقارنة */
 .cmp-page { padding-top: 28px; padding-bottom: 60px; }
 .cmp-empty { text-align: center; display: grid; justify-items: center; gap: 10px; padding: 40px 24px; }
 .cmp-empty h2 { margin: 6px 0 0; }
@@ -3022,7 +2913,6 @@ body.has-cmp-tray .toast-wrap { bottom: 104px; }
   width: 180px; min-width: 150px; color: var(--muted); font-weight: 700; border-inline-end: 1px solid var(--line);
 }
 .cmp-corner { vertical-align: top !important; padding-top: 18px !important; }
-/* دليل الألوان في الركن (بدل ما يفضل فاضي) */
 .cmp-legend { display: grid; gap: 12px; }
 .cmp-legend-title { display: flex; align-items: center; gap: 6px; color: var(--ink); font-size: 15px; font-weight: 800; }
 .cmp-legend-title .ic { color: var(--yellow); }
@@ -3033,7 +2923,6 @@ body.has-cmp-tray .toast-wrap { bottom: 104px; }
 .cmp-legend-win { width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); color: var(--on-accent); display: grid; place-items: center; font-size: 11px; flex-shrink: 0; }
 .cmp-col { vertical-align: top !important; background: var(--surface); padding: 14px 10px !important; }
 td.is-winner { background: rgba(245, 197, 24, .05); }
-/* كل عقار في الراس كارت لوحده بمسافة بينه وبين اللي جنبه */
 .cmp-head { position: relative; display: grid; gap: 10px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 10px 10px 12px; height: 100%; }
 .cmp-col.is-winner .cmp-head { border-color: var(--yellow-line); background: linear-gradient(180deg, rgba(245, 197, 24, .10), var(--bg-soft) 70%); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 .cmp-table tbody td + td { border-inline-start: 1px solid var(--line); }
@@ -3074,15 +2963,12 @@ td.is-winner { background: rgba(245, 197, 24, .05); }
   .cmp-winner-score { justify-self: start; }
   .cmp-table { min-width: calc(120px + var(--cols) * 170px); }
   .cmp-table tbody th[scope="row"], .cmp-corner { width: 120px; min-width: 110px; font-size: 13px; }
-  .cmp-legend-row { display: none; } /* على الموبايل: العنوان بس */
+  .cmp-legend-row { display: none; }
   .cmp-table tbody td { padding-inline: 12px; }
   .cmp-btn span { display: none; }
   .cmp-btn { padding: 7px; }
 }
 
-/* =========================================================
-   لوحة المستخدم
-   ========================================================= */
 .dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .dash-head .role-chip { margin-bottom: 8px; display: inline-block; }
 .dash-head h1 { margin: 0 0 4px; }
@@ -3124,9 +3010,6 @@ td.is-winner { background: rgba(245, 197, 24, .05); }
   .dash-head .btn-row .btn { flex: 1; justify-content: center; }
 }
 
-/* =========================================================
-   حاسبة الاستثمار (invest) — للمستثمر بس
-   ========================================================= */
 .dash-tabs { margin-top: 20px; }
 .dash-tabs button { display: inline-flex; align-items: center; gap: 6px; }
 .inv-layout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
@@ -3137,7 +3020,7 @@ td.is-winner { background: rgba(245, 197, 24, .05); }
 .inv-group { border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px 2px; margin: 0 0 16px; min-width: 0; }
 .inv-group legend { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; font-weight: 800; font-size: 15px; }
 .inv-group legend .ic { color: var(--yellow); }
-.inv-input { position: relative; direction: ltr; } /* الرقم والوحدة دايماً شمال لليمين */
+.inv-input { position: relative; direction: ltr; }
 .inv-input .input { padding-right: 64px; }
 .inv-unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-weight: 700; font-size: 13px; pointer-events: none; }
 .inv-listing { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: -4px 0 16px; border: 1px solid var(--yellow-line); background: var(--yellow-soft); border-radius: 12px; cursor: pointer; }
@@ -3146,7 +3029,7 @@ td.is-winner { background: rgba(245, 197, 24, .05); }
 .inv-listing small { color: var(--muted); font-weight: 600; font-size: 12px; }
 .inv-listing-go { color: var(--yellow); }
 
-.inv-results { display: grid; gap: 20px; } /* ثابت في مكانه — مش بيمشي مع السكرول */
+.inv-results { display: grid; gap: 20px; }
 .inv-results .card + .card { margin-top: 0; }
 .inv-empty { text-align: center; display: grid; justify-items: center; gap: 10px; padding: 48px 24px; }
 .inv-empty h2 { margin: 6px 0 0; }

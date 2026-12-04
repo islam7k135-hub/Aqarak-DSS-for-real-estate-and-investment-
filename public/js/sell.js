@@ -1,8 +1,3 @@
-/* =========================================================
-   صفحة "اعرض عقارك" — للبروكر والمستثمر والأدمن
-   - إعلان جديد: صور + صورة 360° + فيديو (اختياريين)
-   - تعديل إعلان: sell?edit=<id> (لصاحب الإعلان أو الأدمن)
-   ========================================================= */
 (function () {
   const user = Auth.current();
   const $ = (id) => document.getElementById(id);
@@ -10,7 +5,6 @@
   const editId = params.get("edit");
   const back = safeNext(params.get("next") || (user && user.role === "admin" ? "admin#listings" : "dashboard#listings"));
 
-  /* --- Gate: بروكر أو مستثمر أو أدمن --- */
   if (!user || !canPost(user)) {
     const gate = $("gate");
     gate.classList.remove("hidden");
@@ -38,12 +32,10 @@
 
   $("sellArea").classList.remove("hidden");
 
-  /* --- Form setup --- */
   let purpose = "sale";
-  // الصور: { src, data } لصورة جديدة (data URL) أو { src, keep: "keep:2" } لصورة موجودة (في التعديل)
   let images = [];
-  let pano = null;  // { src, data } جديدة أو { src, keep: true } موجودة
-  let video = null; // { value: "youtube:<id>" أو لينك الملف, preview }
+  let pano = null;
+  let video = null;
   let videoUploading = false;
   const MAX_IMAGES = 6;
 
@@ -61,8 +53,6 @@
   document.querySelectorAll("#purposeSeg [data-purpose]").forEach((b) => b.addEventListener("click", () => { setPurpose(b.dataset.purpose); aiRefresh(); }));
   setPurpose("sale");
 
-  /* --- اقتراح سعر بالذكاء الاصطناعي --- */
-  // الصندوق بيظهر بس لو الموديل بيقدّر النوع ده (وفيه بيانات بورسعيد)
   async function aiRefresh() {
     const type = $("sType").value;
     const ok = type ? await AI.supports(purpose, type) : (await AI.status())[purpose]?.ready;
@@ -106,8 +96,7 @@
   });
   aiRefresh();
 
-  /* --- Location picker: بيضغط على الخريطة يحدد مكان العقار --- */
-  let picked = null; // [lat, lng]
+  let picked = null;
   let pickerMap = null;
   let pin = null;
   const pinEl = document.createElement("div");
@@ -129,18 +118,16 @@
       if (picked) { setPicked(picked); m.setView(picked, 16); }
     })
     .catch(() => { $("pickerMap").innerHTML = `<div class="map-loading">${esc(t("map_error"))}</div>`; });
-  // لما يختار الحي، الخريطة تروح عليه
   $("sCity").addEventListener("change", (e) => {
     const c = CITY_CENTERS[e.target.value];
     if (pickerMap && c && !picked) pickerMap.setView(c, 15);
   });
 
-  /* --- Images: ضغط الصور قبل الرفع --- */
   async function addFiles(fileList) {
     const files = [...fileList].filter((f) => f.type.startsWith("image/"));
     for (const f of files) {
       if (images.length >= MAX_IMAGES) { toast(t("images_max")); break; }
-      try { const data = await compressImage(f, 1000, 0.7); images.push({ src: data, data }); } catch (e) { /* skip broken image */ }
+      try { const data = await compressImage(f, 1000, 0.7); images.push({ src: data, data }); } catch (e) {  }
     }
     renderThumbs();
   }
@@ -158,12 +145,11 @@
   ["dragleave", "drop"].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove("drag"); }));
   dz.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
 
-  /* --- صورة 360°: لازم تكون بانوراما كاملة (العرض = ضعف الطول) --- */
   $("panoIco").outerHTML = ICONS.pano;
   $("panoZoneIco").outerHTML = ICONS.upload;
   $("panoPreview").innerHTML = `${ICONS.eye}<span>${esc(t("pano_preview"))}</span>`;
   $("panoRemove").innerHTML = `${ICONS.trash}<span>${esc(t("delete"))}</span>`;
-  const MAX_PANO_CHARS = 2600 * 1024; // نفس حد السيرفر تقريباً
+  const MAX_PANO_CHARS = 2600 * 1024;
 
   function readImage(file) {
     return new Promise((resolve, reject) => {
@@ -174,7 +160,6 @@
       im.src = url;
     });
   }
-  // بنصغّرها لحد ما تبقى أقل من 2 ميجا تقريباً
   async function compressPano(file) {
     const { im, url } = await readImage(file);
     try {
@@ -209,12 +194,10 @@
   $("panoRemove").addEventListener("click", () => { pano = null; renderPano(); });
   $("panoPreview").addEventListener("click", () => { if (pano) openPano(pano.src, $("sTitle").value.trim()); });
 
-  /* --- فيديو: رفع ملف (Vercel Blob على الموقع / ملف على الجهاز) أو لينك يوتيوب --- */
   $("videoIco").outerHTML = ICONS.video;
   $("videoZoneIco").outerHTML = ICONS.upload;
   $("videoRemove").innerHTML = `${ICONS.trash}<span>${esc(t("video_remove"))}</span>`;
   let uploadCfg = { video: "local", maxMB: 50, types: ["video/mp4", "video/webm", "video/quicktime"] };
-  // الفيديو من جهاز المستخدم بس. لو التخزين لسه متفعّلش على الموقع بتظهر ملحوظة
   Api.call("GET", "/api/uploads/config").then((cfg) => {
     uploadCfg = cfg;
     $("videoOff").classList.toggle("hidden", cfg.video !== "off");
@@ -231,7 +214,6 @@
     $("videoBar").style.width = `${p}%`;
     $("videoPct").textContent = t("video_uploading", { p: Math.round(p) });
   }
-  // على الجهاز: الملف بيتبعت للسيرفر بتاعنا (بـ XHR عشان نعرض نسبة الرفع)
   function uploadLocal(file) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -240,7 +222,7 @@
       xhr.upload.onprogress = (e) => { if (e.lengthComputable) setProgress((e.loaded / e.total) * 100); };
       xhr.onload = () => {
         let data = {};
-        try { data = JSON.parse(xhr.responseText); } catch (e) { /* ignore */ }
+        try { data = JSON.parse(xhr.responseText); } catch (e) {  }
         if (xhr.status >= 200 && xhr.status < 300 && data.url) resolve(data.url);
         else reject(new Error(data.error || "err_server"));
       };
@@ -248,7 +230,6 @@
       xhr.send(file);
     });
   }
-  // على الموقع: المتصفح بيرفع لـ Vercel Blob على طول (السيرفر بيدي تصريح بس)
   async function uploadBlob(file) {
     const { upload } = await import("https://esm.sh/@vercel/blob@2.8.2/client");
     const ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
@@ -285,11 +266,10 @@
   });
   $("videoRemove").addEventListener("click", () => { video = null; renderVideo(); });
 
-  /* --- وضع التعديل: نملا الفورم من الإعلان --- */
   let editing = null;
   async function initEdit() {
     let l = Listings.get(editId);
-    if (!l && !Listings.isSeed(editId)) { await Listings.sync(); l = Listings.get(editId); } // لسه موصلش من السيرفر
+    if (!l && !Listings.isSeed(editId)) { await Listings.sync(); l = Listings.get(editId); }
     if (!l || Listings.isSeed(editId)) {
       toast(t(l ? "err_edit_demo" : "err_not_found"), "error");
       setTimeout(() => { location.href = back; }, 1200);
@@ -331,7 +311,6 @@
     initEdit().finally(() => { $("submitBtn").disabled = false; });
   }
 
-  /* --- Submit --- */
   const form = $("sellForm");
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -374,13 +353,12 @@
     if (editing) {
       payload.images = images.map((img) => img.keep || img.data);
       payload.pano = pano ? (pano.keep ? "keep" : pano.data) : null;
-      payload.video = video ? video.value : null; // "keep" = زي ما هو
+      payload.video = video ? video.value : null;
     } else {
       payload.images = images.map((img) => img.data);
       payload.pano = pano ? pano.data : null;
       payload.video = video ? video.value : null;
     }
-    // حد Vercel لحجم الطلب (4.5 ميجا)
     if (JSON.stringify(payload).length > 4.3 * 1024 * 1024) return showErr("err_upload_big");
 
     const btn = $("submitBtn");
@@ -388,7 +366,7 @@
     btn.textContent = t("publishing");
     try {
       if (editing) await Listings.update(editing.id, payload);
-      else await Listings.add(payload); // السيرفر بيبلّغ اللي عندهم بحث محفوظ أو تفضيلات مطابقة
+      else await Listings.add(payload);
     } catch (err) {
       showErr(err.message);
       btn.disabled = false;
@@ -417,7 +395,6 @@
     $("mine").scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
-  /* --- عقاراتي (البروكر والمستثمر) — الأدمن بيدير كل الإعلانات من لوحة التحكم --- */
   const mineCard = $("mine");
   if (user.role === "admin") {
     mineCard.innerHTML = `<h3>${esc(t("manage_listings"))}</h3>

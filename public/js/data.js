@@ -1,14 +1,5 @@
-/* =========================================================
-   بيانات الموقع — عقارك بورسعيد
-   الموقع مخصص لمدينة بورسعيد بس، والتقسيم جوه المدينة بالأحياء.
-   (المتغير اسمه CITIES عشان باقي الكود، بس اللي جواه أحياء بورسعيد)
-   الإعلانات اللي البروكر بيضيفها بتتحفظ في المتصفح (localStorage)
-   وبتظهر جنب العقارات التجريبية دي.
-   ========================================================= */
-
 const CITY_NAME = { ar: "بورسعيد", en: "Port Said" };
 
-// أحياء بورسعيد
 const CITIES = {
   east:      { ar: "حي الشرق", en: "East District" },
   arab:      { ar: "حي العرب", en: "Arab District" },
@@ -20,7 +11,6 @@ const CITIES = {
   portfouad: { ar: "بورفؤاد", en: "Port Fouad" },
 };
 
-// مركز كل حي على الخريطة [خط العرض, خط الطول]
 const CITY_CENTERS = {
   east:      [31.2625, 32.3045],
   arab:      [31.2570, 32.2965],
@@ -31,11 +21,9 @@ const CITY_CENTERS = {
   west:      [31.2560, 32.2700],
   portfouad: [31.2490, 32.3220],
 };
-// مركز بورسعيد (الخريطة بتفتح عليه)
 const MAP_CENTER = [31.2530, 32.2980];
 const MAP_ZOOM = 13;
 
-// لعنوان المستخدم: أحياء بورسعيد + "خارج بورسعيد"
 const USER_AREAS = { ...CITIES, outside: { ar: "خارج بورسعيد", en: "Outside Port Said" } };
 
 const TYPES = {
@@ -49,7 +37,6 @@ const TYPES = {
 
 const img = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=70`;
 
-// عقارات تجريبية (هتتبدل بالداتا الحقيقية بعدين)
 const SEED_LISTINGS = [
   {
     id: "s1", purpose: "sale", type: "villa", city: "portfouad", featured: true, verified: true,
@@ -170,12 +157,7 @@ const SEED_LISTINGS = [
   },
 ];
 
-/* =========================================================
-   200 عقار تجريبي إضافي (افتراضية) — بتتولّد بنفس الشكل كل مرة
-   (نفس الأرقام والصور على كل الأجهزة، والـ id ثابت: g1 … g200)
-   ========================================================= */
 (function addDemoListings() {
-  // رقم عشوائي ثابت (نفس التسلسل كل مرة)
   let seed = 20261122;
   const rnd = () => {
     seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
@@ -189,7 +171,6 @@ const SEED_LISTINGS = [
   const weighted = (obj) => { const total = Object.values(obj).reduce((a, b) => a + b, 0); let r = rnd() * total; for (const [k, w] of Object.entries(obj)) { r -= w; if (r <= 0) return k; } return Object.keys(obj)[0]; };
   const round = (v, step) => Math.round(v / step) * step;
 
-  /* --- الصور (مجمّعة حسب النوع) --- */
   const PH = {
     villa: ["1613490493576-7fde63acd811", "1600596542815-ffad4c1539a9", "1580587771525-78b9dba3b914", "1564013799919-ab600027ffc6", "1570129477492-45c003edd2be", "1568605114967-8130f3a36994", "1600566753190-17f0baa2a6c3", "1600047509807-ba8f99d2cdde", "1605276374104-dee2a0ed3cd6", "1583608205776-bfd35f0d9f83", "1576941089067-2de3c901e126", "1416331108676-a22ccb276e35", "1628624747186-a941c476b7ef", "1600607688969-a5bfcd646154"],
     modern: ["1600585154340-be6161a56a0c", "1600573472550-8090b5e0745e", "1600585154526-990dced4db0d", "1600563438938-a9a27216b4f5", "1600047509807-ba8f99d2cdde", "1600566753190-17f0baa2a6c3"],
@@ -210,7 +191,6 @@ const SEED_LISTINGS = [
     return set.map(img);
   };
 
-  /* --- الأحياء: سعر المتر (بيع) + أماكن حقيقية للعنوان --- */
   const AREA = {
     east:      { m2: 32000, sea: true,  spots: [["كورنيش بورسعيد", "Port Said Corniche"], ["شارع 23 يوليو", "23rd of July St."], ["شارع فلسطين", "Palestine St."], ["شارع صفية زغلول", "Safia Zaghloul St."], ["قرب ممشى ديليسبس", "near De Lesseps Walk"]] },
     portfouad: { m2: 30000, sea: true,  spots: [["الحي الأول", "1st District"], ["الحي الثاني", "2nd District"], ["الحي الثالث", "3rd District"], ["قرب المعدية", "near the ferry"], ["شاطئ بورفؤاد", "Port Fouad Beach"]] },
@@ -230,7 +210,6 @@ const SEED_LISTINGS = [
     land:      { south: 4, west: 3, dawahy: 2, portfouad: 1 },
   };
 
-  /* --- التشطيب --- */
   const FINISH = [
     { ar: "سوبر لوكس", en: "super-lux", f: 1.12, w: 4 },
     { ar: "الترا سوبر لوكس", en: "ultra super-lux", f: 1.25, w: 2 },
@@ -251,7 +230,6 @@ const SEED_LISTINGS = [
 
   const OWNERS = ["محمد السيد", "أحمد عبد الرحمن", "محمود حسن", "مصطفى إبراهيم", "علي فتحي", "عمرو سعيد", "خالد نبيل", "طارق شوقي", "ياسر منصور", "هشام فاروق", "إسلام رضا", "شريف عزت", "وليد جمال", "أيمن صلاح", "حسام الدين", "رامي عاطف", "تامر سامي", "سامح وجدي", "ماجد يسري", "عادل زكي", "فاطمة علي", "مريم أحمد", "دينا مصطفى", "رانيا محمود", "هبة سمير", "نورا عادل", "إيمان حسين", "شيماء خالد", "آية طارق", "ريهام فؤاد", "منة الله شريف", "ياسمين رأفت", "عقارات القناة", "بورسعيد هومز", "الدلتا للتسويق العقاري", "مكتب الصفوة العقاري", "شركة النخبة", "المتحدة للاستثمار العقاري"];
 
-  // كام عقار من كل نوع
   const PLAN = [
     ["apartment", "sale", 64], ["apartment", "rent", 46],
     ["villa", "sale", 14], ["villa", "rent", 6],
@@ -261,13 +239,11 @@ const SEED_LISTINGS = [
     ["land", "sale", 12],
   ];
   const TYPE_F = { apartment: 1, duplex: 1.05, villa: 1.1, chalet: 1.15, office: 1.3, land: 0.45 };
-  const BASE_DAY = Date.UTC(2026, 10, 20); // 20 نوفمبر 2026
-  // عشان النقط متقعش في البحر أو القناة
+  const BASE_DAY = Date.UTC(2026, 10, 20);
   const LIMIT = { east: { maxLat: 31.2655, maxLng: 32.3075 }, portfouad: { minLng: 32.3175, maxLat: 31.2535 } };
 
   const ctxList = [];
   PLAN.forEach(([type, purpose, count]) => { for (let i = 0; i < count; i++) ctxList.push({ type, purpose }); });
-  // نخلط الترتيب عشان الـ id ميبقاش مرتب بالنوع
   for (let i = ctxList.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ctxList[i], ctxList[j]] = [ctxList[j], ctxList[i]]; }
 
   ctxList.forEach(({ type, purpose }, i) => {
@@ -281,7 +257,6 @@ const SEED_LISTINGS = [
     const furnished = rent && type !== "office" && rnd() < (type === "chalet" ? 0.9 : 0.45);
     const seaView = area.sea && type !== "land" && type !== "office" && rnd() < 0.5;
 
-    // المساحة والغرف
     let size; let beds = 0; let baths = 0;
     if (type === "apartment") {
       size = round(int(75, 220), 5);
@@ -293,7 +268,6 @@ const SEED_LISTINGS = [
     else if (type === "office") { size = round(int(50, 250), 5); baths = size > 150 ? int(2, 3) : int(1, 2); }
     else { size = round(int(150, 1200), 25); }
 
-    // السعر
     const m2 = area.m2 * TYPE_F[type] * (finish ? finish.f : 1) * (seaView ? 1.12 : 1) * (0.9 + rnd() * 0.2);
     const salePrice = m2 * size;
     let price;
@@ -305,14 +279,12 @@ const SEED_LISTINGS = [
     }
     const yieldPct = rent ? undefined : Math.round((type === "land" ? 7 + rnd() * 4 : 5.5 + rnd() * 4) * 10) / 10;
 
-    // العنوان والوصف
     const floor = type === "apartment" || type === "office" ? FLOORS[int(type === "office" ? 1 : 0, 10)] : null;
     const featPool = type === "villa" || type === "duplex" ? [...FEATURES.villa, ...FEATURES.home] : FEATURES[type === "apartment" ? "home" : type];
     const feats = pickN(featPool, int(2, 4));
     const fAr = feats.map((f) => f[0]).join("، ");
     const fEn = feats.map((f) => f[1]).join(", ");
 
-    // صياغة صح: غرفة / غرفتين / 3 غرف — "في شارع ..." / "قرب ..."
     const roomsAr = (n) => (n === 1 ? "غرفة" : n === 2 ? "غرفتين" : `${n} غرف`);
     const bathsAr = (n) => (n === 1 ? "حمام" : n === 2 ? "حمامين" : `${n} حمامات`);
     const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -405,11 +377,6 @@ const SEED_LISTINGS = [
   });
 })();
 
-/* =========================================================
-   جولة 360° + سجل السعر للعقارات التجريبية
-   (صور 360 مجانية CC0 من Poly Haven في assets/360)
-   رقم عشوائي منفصل عشان باقي بيانات العقارات متتغيرش
-   ========================================================= */
 (function addPanoAndHistory() {
   let seed = 3601;
   const rnd = () => {
@@ -427,29 +394,25 @@ const SEED_LISTINGS = [
     chalet: ["relax-inn-seaview-suite", "hotel-room"],
     office: ["unfinished-office"],
   };
-  // العقارات الأساسية (s1..s9) — صورة مناسبة لكل واحد
   const FIXED = { s1: "lythwood-lounge", s2: "relax-inn-seaview-suite", s3: "hotel-room", s4: "wooden-lounge", s5: "relax-inn-seaview-suite", s6: "unfinished-office", s7: "small-empty-house", s9: "entrance-hall" };
   const TODAY = Date.UTC(2026, 10, 20);
   const DAY = 864e5;
   const roundP = (v, purpose) => (purpose === "rent" ? Math.round(v / 500) * 500 : Math.round(v / (v > 5e6 ? 50000 : 10000)) * (v > 5e6 ? 50000 : 10000));
 
   SEED_LISTINGS.forEach((l) => {
-    // 360°
     if (FIXED[l.id]) l.pano = P(FIXED[l.id]);
     else if (PANOS[l.type] && rnd() < 0.45) l.pano = P(pick(PANOS[l.type]));
 
-    // سجل السعر: من وقت ما اتعرض لحد آخر تغيير (من 1 لـ 5 تغييرات)
     const listed = new Date(`${l.createdAt}T10:00:00Z`).getTime();
-    const start = listed - Math.floor(rnd() * 300) * DAY; // ممكن يكون اتعرض قبل كده بسعر تاني
-    const changes = Math.floor(rnd() * 5); // 0..4 تغييرات بعد أول سعر
+    const start = listed - Math.floor(rnd() * 300) * DAY;
+    const changes = Math.floor(rnd() * 5);
     const points = [{ at: start, price: l.price }];
     let price = l.price;
-    // بنمشي لورا من السعر الحالي: الأسعار القديمة غالباً أقل (تضخم)، وأحياناً أعلى (المالك نزّل السعر)
     const back = [];
     for (let i = 0; i < changes; i++) {
       const r = rnd() < 0.3 ? 0.03 + rnd() * 0.07 : -(0.02 + rnd() * 0.08);
       let next = roundP(price * (1 + r), l.purpose);
-      if (next === price) next = price + (r > 0 ? 1 : -1) * (l.purpose === "rent" ? 500 : 10000); // تغيير حقيقي مش نفس الرقم
+      if (next === price) next = price + (r > 0 ? 1 : -1) * (l.purpose === "rent" ? 500 : 10000);
       price = next;
       back.push(price);
     }
@@ -457,7 +420,6 @@ const SEED_LISTINGS = [
       const span = Math.max(DAY * 20, TODAY - start - DAY * 3);
       const times = Array.from({ length: changes }, () => start + DAY * 10 + Math.floor(rnd() * (span - DAY * 10)))
         .sort((a, b) => a - b);
-      // أقدم سعر = آخر واحد حسبناه، والسعر الحالي = آخر نقطة
       const seq = [...back].reverse();
       points.length = 0;
       points.push({ at: start, price: seq[0] });

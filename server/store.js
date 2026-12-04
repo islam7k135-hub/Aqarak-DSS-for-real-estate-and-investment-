@@ -1,24 +1,11 @@
-// =========================================================
-// قاعدة البيانات
-// - على Vercel: Postgres (Neon) — بيتفعّل لوحده لما يبقى فيه DATABASE_URL
-// - على جهازك: ملف data/db.json (للتجربة بس — مش بيترفع على GitHub)
-// باقي الكود بيتعامل مع نفس الدوال في الحالتين.
-//
-// فيه نوعين دوال:
-//  1) دوال الحسابات (getUserById, createUser, ...)
-//  2) دوال عامة لباقي الجداول: insert / upsert / update / remove / find / get
-//     (الشروط مساواة بس: { user_id: "u_1" })
-// =========================================================
 const fs = require("fs");
 const path = require("path");
 
 const DATA_DIR = process.env.AQARAK_DATA_DIR || path.join(__dirname, "..", "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 
-// الحقول اللي ينفع تتعدّل في الحساب بعد إنشائه
 const UPDATABLE = ["name", "role", "provider", "picture", "phone", "age", "gender", "city", "address", "prefs", "pass_hash", "google_sub"];
 
-/* ---------- باقي الجداول ---------- */
 const TABLES = {
   listings: {
     pk: ["id"], index: ["owner_id"],
@@ -27,13 +14,11 @@ const TABLES = {
       city: "TEXT NOT NULL", title: "TEXT NOT NULL", address: "TEXT", price: "BIGINT NOT NULL", size: "INT NOT NULL",
       beds: "INT", baths: "INT", description: "TEXT", phone: "TEXT", lat: "DOUBLE PRECISION", lng: "DOUBLE PRECISION",
       images: "INT", has_pano: "BOOLEAN", media_v: "TEXT", created_at: "TIMESTAMPTZ", updated_at: "TIMESTAMPTZ",
-      video_url: "TEXT", // فيديو: لينك Vercel Blob أو /api/video/... (على الجهاز) أو youtube:<id>
+      video_url: "TEXT",
     },
   },
-  // الصور نفسها (base64) — بتتعرض من /api/media/:id/:slot
   listing_media: { pk: ["listing_id", "slot"], cols: { listing_id: "TEXT", slot: "TEXT", mime: "TEXT", data: "TEXT" } },
   price_history: { pk: ["id"], index: ["listing_id"], cols: { id: "TEXT", listing_id: "TEXT NOT NULL", price: "BIGINT NOT NULL", created_at: "TIMESTAMPTZ" } },
-  // إخفاء / تمييز / توثيق (للعقارات التجريبية والحقيقية)
   moderation: { pk: ["listing_id"], cols: { listing_id: "TEXT", hidden: "BOOLEAN", featured: "BOOLEAN", verified: "BOOLEAN" } },
   favorites: { pk: ["user_id", "listing_id"], index: ["listing_id"], cols: { user_id: "TEXT", listing_id: "TEXT", created_at: "TIMESTAMPTZ" } },
   notifications: {
@@ -50,7 +35,6 @@ const TABLES = {
   },
   messages: { pk: ["id"], index: ["conversation_id"], cols: { id: "TEXT", conversation_id: "TEXT NOT NULL", sender_id: "TEXT NOT NULL", body: "TEXT NOT NULL", created_at: "TIMESTAMPTZ" } },
   saved_searches: { pk: ["id"], index: ["user_id"], cols: { id: "TEXT", user_id: "TEXT NOT NULL", name: "TEXT", criteria: "JSONB", created_at: "TIMESTAMPTZ" } },
-  // عدّاد المحاولات (حماية من التخمين والسبام) — مشترك بين كل نسخ السيرفر على Vercel
   rate_limits: { pk: ["key"], cols: { key: "TEXT", n: "INT NOT NULL", reset_at: "BIGINT NOT NULL" } },
 };
 
@@ -63,7 +47,6 @@ function checkCols(table, obj) {
   const cols = spec(table).cols;
   Object.keys(obj).forEach((k) => { if (!(k in cols)) throw new Error(`Unknown column ${table}.${k}`); });
 }
-// ترتيب: "created_at DESC"
 function parseOrder(table, order) {
   if (!order) return null;
   const [col, dir = "ASC"] = order.split(" ");
@@ -72,7 +55,6 @@ function parseOrder(table, order) {
 }
 const isTime = (type) => type.startsWith("TIMESTAMPTZ");
 const isInt = (type) => /^(INT|BIGINT)/.test(type);
-// توحيد شكل القيم اللي راجعة من قاعدة البيانات (أرقام، تواريخ ISO)
 function normalize(table, row) {
   if (!row) return null;
   const cols = spec(table).cols;
@@ -92,9 +74,6 @@ function configError() {
   return e;
 }
 
-/* =========================================================
-   ملف محلي (للتجربة على الجهاز)
-   ========================================================= */
 function fileStore() {
   const load = () => {
     let db;
@@ -117,7 +96,6 @@ function fileStore() {
 
   return {
     kind: "file",
-    /* --- الحسابات --- */
     async getUserById(id) { return load().users.find((u) => u.id === id) || null; },
     async getUserByEmail(email) { return load().users.find((u) => u.email === email) || null; },
     async getUserByGoogleSub(sub) { return load().users.find((u) => u.google_sub && u.google_sub === sub) || null; },
@@ -166,7 +144,6 @@ function fileStore() {
       save(db);
     },
 
-    /* --- دوال عامة --- */
     async insert(table, row) {
       checkCols(table, row);
       const db = load();
@@ -216,11 +193,10 @@ function fileStore() {
     },
     async get(table, where) { return (await this.find(table, where, { limit: 1 }))[0] || null; },
 
-    /* --- عدّاد المحاولات: بيزوّد العدّاد ويرجّع العدد في الفترة الحالية --- */
     async hit(key, windowMs) {
       const db = load();
       const t = Date.now();
-      const rows = db.tables.rate_limits = db.tables.rate_limits.filter((r) => r.reset_at > t); // امسح القديم
+      const rows = db.tables.rate_limits = db.tables.rate_limits.filter((r) => r.reset_at > t);
       let r = rows.find((x) => x.key === key);
       if (!r) { r = { key, n: 0, reset_at: t + windowMs }; rows.push(r); }
       r.n += 1;
@@ -235,12 +211,7 @@ function fileStore() {
   };
 }
 
-/* =========================================================
-   Postgres (على Vercel)
-   q(text, params) → مصفوفة صفوف
-   ========================================================= */
 async function buildPg(q) {
-  // الجداول بتتعمل لوحدها، والأعمدة الجديدة بتتضاف لوحدها (سؤال واحد بس لو كله موجود)
   const existing = await q("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = current_schema()");
   const have = {};
   existing.forEach((r) => { (have[r.table_name] = have[r.table_name] || new Set()).add(r.column_name); });
@@ -277,7 +248,6 @@ async function buildPg(q) {
       for (const col of s.index || []) await q(`CREATE INDEX IF NOT EXISTS ${table}_${col}_idx ON ${table} (${col})`);
       continue;
     }
-    // عمود جديد اتضاف في الكود بعد ما الجدول اتعمل
     for (const [col, type] of Object.entries(s.cols)) {
       if (!have[table].has(col)) await q(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${col} ${type.replace(/\s+NOT NULL/i, "")}`);
     }
@@ -286,7 +256,6 @@ async function buildPg(q) {
   const iso = (v) => (v ? new Date(v).toISOString() : v);
   const userRow = (r) => (r ? { ...r, created_at: iso(r.created_at), updated_at: iso(r.updated_at) } : null);
   const firstUser = async (text, params) => userRow((await q(text, params))[0]);
-  // JSONB بيتبعت كنص
   const enc = (table, k, v) => (v != null && spec(table).cols[k] === "JSONB" ? JSON.stringify(v) : v);
   const whereSql = (table, where, start = 1) => {
     const keys = Object.keys(where);
@@ -298,7 +267,6 @@ async function buildPg(q) {
 
   return {
     kind: "postgres",
-    /* --- الحسابات --- */
     getUserById: (id) => firstUser("SELECT * FROM users WHERE id = $1", [id]),
     getUserByEmail: (email) => firstUser("SELECT * FROM users WHERE email = $1", [email]),
     getUserByGoogleSub: (sub) => firstUser("SELECT * FROM users WHERE google_sub = $1", [sub]),
@@ -340,7 +308,6 @@ async function buildPg(q) {
     async bumpResetAttempts(email) { await q("UPDATE password_resets SET attempts = attempts + 1 WHERE email = $1", [email]); },
     async deleteReset(email) { await q("DELETE FROM password_resets WHERE email = $1", [email]); },
 
-    /* --- دوال عامة --- */
     async insert(table, row) {
       checkCols(table, row);
       const keys = Object.keys(row);
@@ -397,7 +364,6 @@ async function buildPg(q) {
     },
     async get(table, where) { return (await this.find(table, where, { limit: 1 }))[0] || null; },
 
-    /* --- عدّاد المحاولات (عملية واحدة في قاعدة البيانات، فمفيش سباق بين الطلبات) --- */
     async hit(key, windowMs) {
       const t = Date.now();
       const r = await q(
@@ -408,7 +374,7 @@ async function buildPg(q) {
          RETURNING n`,
         [key, t + windowMs, t]
       );
-      if (Math.random() < 0.02) q("DELETE FROM rate_limits WHERE reset_at < $1", [t]).catch(() => {}); // تنضيف من وقت للتاني
+      if (Math.random() < 0.02) q("DELETE FROM rate_limits WHERE reset_at < $1", [t]).catch(() => {});
       return Number(r[0].n);
     },
     async clearHits(key) { await q("DELETE FROM rate_limits WHERE key = $1", [key]); },
@@ -422,8 +388,6 @@ async function pgStore(url) {
   return buildPg(q);
 }
 
-// لينك قاعدة البيانات: Vercel/Neon ممكن يسمّيه DATABASE_URL أو POSTGRES_URL،
-// ولو اتحط "Custom Prefix" وقت الربط بيبقى مثلاً STORAGE_DATABASE_URL
 function databaseUrl() {
   const env = process.env;
   if (env.DATABASE_URL) return env.DATABASE_URL;
@@ -437,13 +401,12 @@ function getStore() {
   if (!storePromise) {
     const url = databaseUrl();
     if (url) storePromise = pgStore(url);
-    else if (process.env.VERCEL) storePromise = Promise.reject(configError()); // على Vercel لازم قاعدة بيانات
+    else if (process.env.VERCEL) storePromise = Promise.reject(configError());
     else storePromise = Promise.resolve(fileStore());
-    storePromise.catch(() => { storePromise = null; }); // لو فشل، يحاول تاني في الطلب الجاي
+    storePromise.catch(() => { storePromise = null; });
   }
   return storePromise;
 }
-// للاختبار بس: تشغيل كود Postgres على قاعدة بيانات تجريبية
 function _useStoreForTests(store) { storePromise = Promise.resolve(store); }
 
 module.exports = { getStore, databaseUrl, DATA_DIR, TABLES, buildPg, fileStore, _useStoreForTests };

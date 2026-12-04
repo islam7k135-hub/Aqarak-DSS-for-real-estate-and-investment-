@@ -1,12 +1,3 @@
-/* =========================================================
-   الخرايط (GIS)
-   - لو فيه GOOGLE_MAPS_API_KEY في config.js → خرايط Google
-   - لو مفيش → OpenStreetMap (Leaflet) مؤقتاً، بنفس الإمكانيات
-   كل الصفحات بتتعامل مع واجهة واحدة (MapHandle) من غير ما يفرق معاها نوع الخريطة.
-   ========================================================= */
-
-/* ---------- Geometry helpers ---------- */
-// المسافة بين نقطتين بالمتر
 function geoDistance(a, b) {
   const R = 6371000;
   const toRad = (d) => (d * Math.PI) / 180;
@@ -15,7 +6,6 @@ function geoDistance(a, b) {
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a[0])) * Math.cos(toRad(b[0])) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-// هل النقطة جوه الشكل اللي اترسم بالقلم؟
 function pointInPolygon(p, poly) {
   let inside = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -30,7 +20,6 @@ function shapeContains(shape, point) {
   return shape.type === "circle" ? geoDistance(shape.center, point) <= shape.radius : pointInPolygon(point, shape.points);
 }
 
-// سعر مختصر للعلامة على الخريطة: 4.7 مليون / 32 ألف
 function fmtShortPrice(n) {
   const ar = Lang.get() === "ar";
   const trim = (x) => String(Math.round(x * 10) / 10);
@@ -41,7 +30,6 @@ function fmtShortPrice(n) {
 
 const SHAPE_STYLE = { stroke: "#D99E00", fill: "#F5B800", fillOpacity: 0.16, weight: 2.5 };
 
-/* ---------- Script loader ---------- */
 function loadScript(src, attrs = {}) {
   return new Promise((resolve, reject) => {
     const s = document.createElement("script");
@@ -90,11 +78,6 @@ const GeoMap = {
     return this._leafletReady;
   },
 
-  /**
-   * بيعمل خريطة جوه العنصر ويرجّع MapHandle
-   * @param {HTMLElement} el
-   * @param {{center:[number,number], zoom:number, gestures?:'greedy'|'cooperative'}} opts
-   */
   async create(el, opts) {
     el.setAttribute("dir", "ltr");
     try {
@@ -105,7 +88,6 @@ const GeoMap = {
     return this._createLeaflet(el, opts);
   },
 
-  /* ---------- Google Maps ---------- */
   async _createGoogle(el, opts) {
     await this.loadGoogle();
     const { Map: GMap } = await google.maps.importLibrary("maps");
@@ -114,14 +96,13 @@ const GeoMap = {
     const map = new GMap(el, {
       center: { lat: opts.center[0], lng: opts.center[1] },
       zoom: opts.zoom,
-      mapId: "DEMO_MAP_ID", // مطلوب للعلامات (Advanced Markers) — تقدر تعمل Map ID خاص بيك من Google Cloud
+      mapId: "DEMO_MAP_ID",
       gestureHandling: gestures,
       streetViewControl: false,
       mapTypeControl: false,
       fullscreenControl: false,
       clickableIcons: false,
     });
-    // عشان نحوّل مكان الماوس على الشاشة لإحداثيات
     const overlay = new google.maps.OverlayView();
     overlay.onAdd = () => {};
     overlay.draw = () => {};
@@ -177,11 +158,9 @@ const GeoMap = {
     };
   },
 
-  /* ---------- OpenStreetMap (Leaflet) ---------- */
   async _createLeaflet(el, opts) {
     await this.loadLeaflet();
     const map = L.map(el, { zoomControl: true, fadeAnimation: false, scrollWheelZoom: opts.gestures !== "cooperative" }).setView(opts.center, opts.zoom);
-    // خريطة OpenStreetMap المجانية (للتجربة — للاستخدام الكبير استخدم Google أو مزود خرايط مدفوع)
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -196,7 +175,7 @@ const GeoMap = {
       setView(center, zoom) { map.invalidateSize(); map.setView(center, zoom || map.getZoom()); },
       fitPoints(points, maxZoom = 14) {
         if (!points.length) return;
-        map.invalidateSize(); // عشان لو حجم الخريطة اتغير بعد ما اتعملت
+        map.invalidateSize();
         if (points.length === 1) { map.setView(points[0], maxZoom); return; }
         map.fitBounds(L.latLngBounds(points), { padding: [50, 50], maxZoom });
       },
@@ -229,11 +208,6 @@ const GeoMap = {
     };
   },
 
-  /**
-   * الرسم على الخريطة بالماوس أو بالصباع
-   * mode: "pen" (رسم حر) أو "circle" (دايرة بالسحب)
-   * onDone({type, center, radius, points, shape}) أو onDone(null) لو الرسمة صغيرة جداً
-   */
   startDrawing(handle, mode, onDone) {
     const el = handle.el;
     let active = false;

@@ -1,10 +1,3 @@
-/* =========================================================
-   الترجمة — عربي / English
-   كل نص في الموقع موجود هنا بالعربي والإنجليزي.
-   عشان تضيف نص جديد: ضيف المفتاح في ar و en، واستخدمه
-   في الـ HTML كده: data-i18n="key" أو في الـ JS كده: t('key')
-   ========================================================= */
-
 const I18N = {
   ar: {
     brand: "عقارك",
@@ -13,7 +6,6 @@ const I18N = {
     page_sell: "عقارك | اعرض عقارك",
     page_auth: "عقارك | تسجيل الدخول",
 
-    // Header
     nav_home: "الرئيسية",
     nav_buy: "شراء",
     nav_rent: "إيجار",
@@ -27,7 +19,6 @@ const I18N = {
     logged_out: "تم تسجيل الخروج",
     menu: "القائمة",
 
-    // Roles
     role_broker: "بروكر",
     role_buyer: "مشتري",
     role_investor: "مستثمر",
@@ -37,13 +28,11 @@ const I18N = {
     role_investor_d: "قارن الفرص والعائد",
     role_admin_d: "إدارة الموقع (محتاج كود)",
 
-    // Footer
     footer_about: "عقارك منصة بسيطة لعرض وبيع وشراء وتأجير العقارات في بورسعيد.",
     footer_links: "روابط سريعة",
     footer_contact: "تواصل معنا",
     rights: "© 2026 عقارك. جميع الحقوق محفوظة.",
 
-    // Home
     hero_badge: "منصة عقارات بورسعيد",
     hero_title_1: "لاقي",
     hero_title_2: "عقارك",
@@ -88,7 +77,6 @@ const I18N = {
     cta_sub: "اعرضه على عقارك مجاناً وخلّي المهتمين يوصلولك بسهولة.",
     cta_btn: "اعرض عقارك الآن",
 
-    // Cards
     beds: "غرف",
     baths: "حمامات",
     sqm: "م²",
@@ -103,7 +91,6 @@ const I18N = {
     fav_removed: "اتشال من المفضلة",
     fav_login: "سجّل دخول عشان تحفظ المفضلة",
 
-    // Properties page
     props_title_buy: "عقارات للبيع",
     props_title_rent: "عقارات للإيجار",
     props_sub: "استخدم الفلاتر عشان توصل للعقار المناسب ليك",
@@ -127,7 +114,6 @@ const I18N = {
     results_count: "{n} عقار",
     no_results: "مفيش عقارات مطابقة. جرّب تغيّر الفلاتر.",
 
-    // Details modal
     description: "الوصف",
     area: "المساحة",
     type: "النوع",
@@ -139,7 +125,6 @@ const I18N = {
     invest_title: "تحليل الاستثمار",
     close: "إغلاق",
 
-    // Sell page
     sell_title: "اعرض عقارك",
     sell_sub: "املأ البيانات وعقارك هيظهر فوراً في صفحة العقارات.",
     gate_login_title: "سجّل دخول الأول",
@@ -183,7 +168,6 @@ const I18N = {
     tip_2: "اكتب السعر الحقيقي",
     tip_3: "اذكر التشطيب والدور والمميزات",
 
-    // Auth
     auth_side_title: "أهلاً بيك في عقارك",
     auth_side_sub: "حساب واحد يفتحلك كل حاجة: بيع، شراء، إيجار، واستثمار.",
     auth_side_1: "تسجيل سريع بالإيميل أو Google",
@@ -242,7 +226,6 @@ const I18N = {
     continue: "متابعة",
     already_logged: "أنت مسجّل دخول بالفعل",
 
-    // Signup steps
     step_role: "نوع الحساب",
     step_info: "بياناتك",
     step_prefs: "التفضيلات",
@@ -271,7 +254,6 @@ const I18N = {
     complete_profile_title: "كمّل بياناتك",
     complete_profile_sub: "محتاجين شوية بيانات عشان نجهزلك حسابك.",
 
-    // Preferences
     page_prefs: "عقارك | التفضيلات",
     prefs_title: "تفضيلاتك",
     prefs_welcome: "أهلاً {name}!",
@@ -292,7 +274,6 @@ const I18N = {
     prefs_saved: "تم حفظ تفضيلاتك",
     any_beds: "مش فارقة",
 
-    // Recommendations
     rec_title: "مقترحة ليك",
     rec_sub: "عقارات على حسب تفضيلاتك",
     edit_prefs: "عدّل التفضيلات",
@@ -303,7 +284,6 @@ const I18N = {
     prefs_cta_btn: "حدد تفضيلاتك",
     no_rec: "مفيش عقارات مطابقة لتفضيلاتك دلوقتي — جرّب توسّع اختياراتك.",
 
-    // Settings
     nav_settings: "الإعدادات",
     page_settings: "عقارك | الإعدادات",
     settings_title: "الإعدادات",
@@ -320,7 +300,6 @@ const I18N = {
     password_changed: "تم تغيير كلمة المرور",
     err_current_password: "كلمة المرور الحالية غلط",
     show_more: "عرض المزيد ({n} عقار كمان)",
-    // الرسايل
     messages: "الرسايل",
     page_messages: "الرسايل",
     chat_start: "ابعت رسالة",
@@ -341,7 +320,6 @@ const I18N = {
     err_chat_demo: "المحادثة متاحة في الإعلانات الحقيقية بس.",
     err_chat_self: "ده إعلانك انت.",
     err_msg_empty: "اكتب رسالة الأول.",
-    // جولة 360
     pano_has: "فيه جولة 360°",
     pano_open: "جولة 360°",
     pano_title: "جولة 360°",
@@ -357,7 +335,6 @@ const I18N = {
     pano_upload_limit: "صورة واحدة · JPG أو PNG · بتتصغر لوحدها",
     err_pano_ratio: "الصورة دي مش 360°: لازم عرضها يبقى ضعف طولها بالظبط تقريباً.",
     err_upload_big: "الصور كبيرة على بعض. شيل صورة أو اتنين وجرّب تاني.",
-    // سجل السعر
     hist_title: "سجل السعر",
     hist_flat: "السعر ماتغيرش",
     hist_up: "زاد {v}% من أول سعر",
@@ -369,7 +346,6 @@ const I18N = {
     price_updated: "السعر اتعدّل",
     publishing: "جاري النشر…",
     cancel: "إلغاء",
-    // البحث المحفوظ
     ss_title: "عمليات البحث المحفوظة",
     ss_sub: "احفظ البحث وهيجيلك إشعار أول ما ينزل عقار جديد بنفس المواصفات.",
     ss_save: "احفظ البحث",
@@ -383,11 +359,9 @@ const I18N = {
     ss_from: "من {v}",
     ss_confirm_delete: "تمسح البحث «{name}»؟",
     err_search_max: "وصلت لأقصى عدد (10). امسح بحث قديم الأول.",
-    // اللوحات وإدارة الإعلانات
     nav_dashboard: "لوحتي",
     page_dashboard: "لوحتي",
     manage_listings: "إدارة الإعلانات",
-    // المقارنة
     compare: "قارن",
     compare_add: "أضف للمقارنة",
     compare_remove: "شيل من المقارنة",
@@ -458,7 +432,6 @@ const I18N = {
     why_roi: "أعلى ROI",
     cmp_group_invest: "الاستثمار",
     cmp_note_invest: "أرقام الاستثمار محسوبة بنفس افتراضات حاسبة الاستثمار (احتفاظ {y} سنين).",
-    // حاسبة الاستثمار (للمستثمر بس)
     page_invest: "حاسبة الاستثمار",
     invest_sub: "اعرف العائد على استثمارك (ROI) والعائد الإجمالي والصافي وفترة الاسترداد لأي عقار — وغيّر الأرقام براحتك.",
     inv_gross: "العائد الإجمالي",
@@ -486,7 +459,6 @@ const I18N = {
     inv_manual: "أرقام من عندي",
     inv_pick_hint: "اختار عقار من عقاراتك، أو اكتب أرقامك بنفسك.",
     inv_analyze: "حلّل",
-    // تقدير السعر بالذكاء الاصطناعي
     ai_title: "تقدير السعر بالذكاء الاصطناعي",
     ai_sub_details: "شوف السعر المتوقع للعقار ده حسب أسعار عقارات شبهه، وهل السعر المطلوب مناسب.",
     ai_sub_sell: "خلّي الذكاء الاصطناعي يقترح لك سعر حسب النوع والمساحة والحي وعدد الأوض.",
@@ -607,7 +579,6 @@ const I18N = {
     col_chats: "رسايل",
     col_state: "الحالة",
     col_actions: "إجراءات",
-    // الفيديو
     video_has: "فيه فيديو",
     video_open: "فيديو",
     video_title: "فيديو العقار",
@@ -649,7 +620,6 @@ const I18N = {
     settings_login: "سجّل دخول عشان تفتح الإعدادات.",
     photo_hint: "JPG أو PNG",
 
-    // Admin dashboard
     nav_admin: "الداشبورد",
     page_admin: "عقارك | الداشبورد",
     admin_title: "الداشبورد",
@@ -707,8 +677,6 @@ const I18N = {
     seed_note: "الإعلانات التجريبية ينفع تتخفي أو تتميز بس، مينفعش تتحذف.",
     dash_note: "البيانات من قاعدة بيانات الموقع — كل الحسابات والإعلانات من كل الأجهزة.",
 
-    // Map / GIS
-    // Notifications
     notifs: "الإشعارات",
     notif_mark_all: "تعليم الكل كمقروء",
     notif_new: "جديدة",
@@ -1078,7 +1046,6 @@ const I18N = {
     password_changed: "Password changed",
     err_current_password: "Current password is wrong",
     show_more: "Show more ({n} more)",
-    // Messages
     messages: "Messages",
     page_messages: "Messages",
     chat_start: "Send a message",
@@ -1099,7 +1066,6 @@ const I18N = {
     err_chat_demo: "Chat is available on real listings only.",
     err_chat_self: "This is your own listing.",
     err_msg_empty: "Type a message first.",
-    // 360 tour
     pano_has: "Has a 360° tour",
     pano_open: "360° tour",
     pano_title: "360° tour",
@@ -1115,7 +1081,6 @@ const I18N = {
     pano_upload_limit: "One photo · JPG or PNG · resized automatically",
     err_pano_ratio: "That isn't a 360° photo: it must be about twice as wide as it is tall.",
     err_upload_big: "The photos are too large together. Remove one or two and try again.",
-    // Price history
     hist_title: "Price history",
     hist_flat: "Price unchanged",
     hist_up: "Up {v}% since first listed",
@@ -1127,7 +1092,6 @@ const I18N = {
     price_updated: "Price updated",
     publishing: "Publishing…",
     cancel: "Cancel",
-    // Saved searches
     ss_title: "Saved searches",
     ss_sub: "Save a search and get notified as soon as a matching property is listed.",
     ss_save: "Save search",
@@ -1141,11 +1105,9 @@ const I18N = {
     ss_from: "from {v}",
     ss_confirm_delete: "Delete the search “{name}”?",
     err_search_max: "You've reached the limit (10). Delete an old search first.",
-    // Dashboards & listing management
     nav_dashboard: "My dashboard",
     page_dashboard: "My dashboard",
     manage_listings: "Manage listings",
-    // Compare
     compare: "Compare",
     compare_add: "Add to compare",
     compare_remove: "Remove from compare",
@@ -1216,7 +1178,6 @@ const I18N = {
     why_roi: "Highest ROI",
     cmp_group_invest: "Investment",
     cmp_note_invest: "Investment figures use the same assumptions as the investment calculator ({y}-year hold).",
-    // Investment calculator (investors only)
     page_invest: "Investment calculator",
     invest_sub: "See the ROI, gross and net rental yield and payback period of any property — and tweak the numbers freely.",
     inv_gross: "Gross rental yield",
@@ -1244,7 +1205,6 @@ const I18N = {
     inv_manual: "My own numbers",
     inv_pick_hint: "Pick one of your properties, or type your own numbers.",
     inv_analyze: "Analyze",
-    // AI price estimate
     ai_title: "AI price estimate",
     ai_sub_details: "See the expected price of this property based on similar listings, and whether the asking price is fair.",
     ai_sub_sell: "Let AI suggest a price based on the type, size, district and number of rooms.",
@@ -1365,7 +1325,6 @@ const I18N = {
     col_chats: "Chats",
     col_state: "Status",
     col_actions: "Actions",
-    // Video
     video_has: "Has a video",
     video_open: "Video",
     video_title: "Property video",
@@ -1539,7 +1498,7 @@ const Lang = {
     catch (e) { return "ar"; }
   },
   set(lang) {
-    try { localStorage.setItem("aqarak_lang", lang); } catch (e) { /* ignore */ }
+    try { localStorage.setItem("aqarak_lang", lang); } catch (e) {  }
   },
   toggle() {
     this.set(this.get() === "ar" ? "en" : "ar");
@@ -1547,7 +1506,6 @@ const Lang = {
   },
 };
 
-/** يرجّع النص المترجم للمفتاح، مع استبدال {متغيرات} */
 function t(key, vars) {
   const lang = Lang.get();
   let str = (I18N[lang] && I18N[lang][key]) ?? I18N.ar[key] ?? key;
@@ -1557,13 +1515,11 @@ function t(key, vars) {
   return str;
 }
 
-/** يرجّع القيمة باللغة الحالية لو كانت {ar, en} */
 function loc(value) {
   if (value && typeof value === "object") return value[Lang.get()] ?? value.ar ?? "";
   return value ?? "";
 }
 
-/** يطبّق الترجمة على كل العناصر اللي عليها data-i18n */
 function applyI18n(root = document) {
   const lang = Lang.get();
   document.documentElement.lang = lang;

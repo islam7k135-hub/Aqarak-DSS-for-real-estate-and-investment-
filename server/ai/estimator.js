@@ -1,10 +1,3 @@
-// =========================================================
-// تقدير الأسعار بالذكاء الاصطناعي — نسخة Node من estimate.py (House market AI)
-// الموديل نفسه (أشجار HistGradientBoosting) متصدّر في model.json.gz بالأمر:
-//   python ai/export_model.py "<مسار price_models.joblib>"
-// الكود ده بيعمل نفس اللي estimate.py بيعمله بالظبط (اتأكدنا بـ ai/check_parity.js)،
-// فالموقع مش محتاج سيرفر Python.
-// =========================================================
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
@@ -36,11 +29,9 @@ const FLAG_LEAF = 1, FLAG_MISSING_LEFT = 2, FLAG_CATEGORICAL = 4;
 
 class BadInput extends Error {}
 
-/* ---------- تحميل الموديل (مرة واحدة) ---------- */
 let bundle = null;
 function typed(b64, Type) {
   const buf = Buffer.from(b64, "base64");
-  // نسخة في ArrayBuffer لوحدها عشان الـ alignment بتاع Float64Array
   return new Type(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
 }
 function loadModel(m) {
@@ -74,7 +65,6 @@ function getBundle() {
   return bundle;
 }
 
-/* ---------- نفس دوال estimate.py ---------- */
 function normName(value) {
   if (value === null || value === undefined) return null;
   if (typeof value === "number" && Number.isNaN(value)) return null;
@@ -86,7 +76,6 @@ function normName(value) {
   return LOCATION_ALIASES[s] || s;
 }
 
-// round() بتاعة Python (لو النص بالظبط بيروح للزوجي)
 function pyRound(x) {
   const r = Math.round(x);
   return Math.abs(x % 1) === 0.5 && r % 2 !== 0 ? r - 1 : r;
@@ -107,17 +96,16 @@ function treeValue(m, t, X) {
       i = missingLeft ? m.left[n] : m.right[n];
     } else if (flags & FLAG_CATEGORICAL) {
       if (v < 0) { i = missingLeft ? m.left[n] : m.right[n]; continue; }
-      const c = Math.trunc(v) & 255; // <uint8> زي sklearn
+      const c = Math.trunc(v) & 255;
       const word = c >>> 5, bit = c & 31;
       if ((m.bitsets[m.bitsetRow[n] * m.width + word] >>> bit) & 1) i = m.left[n];
       else if ((m.known[m.fIdxMap[m.feature[n]] * m.width + word] >>> bit) & 1) i = m.right[n];
-      else i = missingLeft ? m.left[n] : m.right[n]; // فئة مش معروفة = ناقصة
+      else i = missingLeft ? m.left[n] : m.right[n];
     } else {
       i = v <= m.value[n] ? m.left[n] : m.right[n];
     }
   }
 }
-// نفس الـ preprocessor اللي جوه HistGradientBoosting: الأعمدة الفئوية الأول وبأكواد جديدة، وبعدين الأرقام
 function modelInput(m, X) {
   return m.order.map((col, k) => {
     const v = X[col];
@@ -158,7 +146,7 @@ function makeFeatures(b, row) {
   return b.cols.map((c) => feats[c]);
 }
 
-let lastRaw = null; // آخر أرقام خام من الأشجار (لـ ai/check_parity.js بس)
+let lastRaw = null;
 function predict(b, X) {
   const raw = { mean: rawPredict(b.models.mean, X) };
   const mean = Math.exp(raw.mean);
@@ -186,10 +174,6 @@ function matchType(raw, choices, purpose) {
 
 const blank = (v) => v === undefined || v === null || (typeof v === "string" && !v.trim());
 
-/**
- * نفس estimate_price في estimate.py. req = نفس حقول POST /estimate.
- * بيرجّع نفس الشكل + notes (نفس التحذيرات بس كأكواد عشان الموقع يترجمها).
- */
 function estimatePrice(req) {
   const purpose = PURPOSES[req.purpose];
   if (!purpose) throw new BadInput("purpose must be sale, buy, sell or rent.");

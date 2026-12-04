@@ -1,21 +1,8 @@
-/* =========================================================
-   قوائم الاختيار (Dropdowns) بشكل الموقع بدل شكل المتصفح
-   ---------------------------------------------------------
-   أي <select> في الموقع بيتحول تلقائياً لقائمة شيك:
-   - أيقونة جنب كل اختيار (الحي 📍، نوع العقار، نوع الحساب)
-   - علامة ✓ على الاختيار الحالي
-   - بتشتغل بالكيبورد (الأسهم، Enter، Esc، أول حرف)
-   - على الموبايل بتطلع من تحت الشاشة (Bottom sheet)
-   الـ <select> الأصلي بيفضل موجود ومخفي، فكل الكود القديم
-   (value و change) شغال زي ما هو من غير تعديل.
-   ========================================================= */
-
 const UISelect = (() => {
   const ROLE_ICON = { buyer: "key", investor: "chart", broker: "tag", admin: "admin" };
   const valueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
-  let current = null; // القائمة المفتوحة حالياً
+  let current = null;
 
-  // أيقونة الاختيار حسب قيمته
   function iconFor(o) {
     if (o.dataset.icon) return o.dataset.icon;
     const v = o.value;
@@ -57,7 +44,6 @@ const UISelect = (() => {
     btn.setAttribute("aria-expanded", "false");
     wrap.appendChild(btn);
 
-    // الـ label بتاع الـ select يشاور على الزرار الجديد
     const label = labelFor(select);
     if (label) {
       if (!label.id) label.id = `${select.id}__label`;
@@ -83,7 +69,6 @@ const UISelect = (() => {
       if (current && current.select === select) build();
     }
 
-    // لو الكود غيّر القيمة (select.value = ...) الزرار يتحدّث
     Object.defineProperty(select, "value", {
       configurable: true,
       get() { return valueDesc.get.call(this); },
@@ -91,7 +76,6 @@ const UISelect = (() => {
     });
     select.addEventListener("change", render);
     new MutationObserver(render).observe(select, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "disabled"] });
-    // focus() على الـ select (زي لما فيه خطأ في الفورم) يروح للزرار
     select.focus = () => btn.focus();
 
     btn.addEventListener("click", () => (current && current.select === select ? close() : open(select, btn)));
@@ -100,7 +84,6 @@ const UISelect = (() => {
     render();
   }
 
-  /* ---------- القائمة نفسها ---------- */
   function build() {
     const { select, menu } = current;
     const opts = [...select.options];
@@ -135,7 +118,6 @@ const UISelect = (() => {
     const r = btn.getBoundingClientRect();
     menu.style.minWidth = `${Math.max(r.width, 180)}px`;
     menu.style.maxHeight = "";
-    // كل القوايم بتفتح لتحت دايماً، وأقصى ارتفاع 220px (على قد المساحة اللي تحت)
     const full = Math.min(menu.scrollHeight, 220);
     const below = window.innerHeight - r.bottom - 16;
     const h = Math.max(120, Math.min(full, below));
@@ -152,8 +134,7 @@ const UISelect = (() => {
     if (select.disabled) return;
     close();
     const sheet = isSheet();
-    const inSearch = true; // كل القوايم بنفس الشكل الغامق اللي بيفتح لتحت
-    // لو مفيش مكان كفاية تحت الحقل، الصفحة بتنزل شوية عشان القايمة تفتح لتحت
+    const inSearch = true;
     if (!sheet) {
       const r = btn.getBoundingClientRect();
       const need = Math.min(select.options.length * 46 + 16, 220) + 24;
@@ -181,7 +162,7 @@ const UISelect = (() => {
     btn.setAttribute("aria-expanded", "true");
     btn.closest(".ui-select").classList.add("open");
 
-    menu.addEventListener("mousedown", (e) => e.preventDefault()); // الفوكس يفضل على الزرار
+    menu.addEventListener("mousedown", (e) => e.preventDefault());
     menu.addEventListener("click", (e) => {
       const item = e.target.closest(".ui-option");
       if (item && !item.classList.contains("disabled")) choose(Number(item.dataset.i));
@@ -196,7 +177,6 @@ const UISelect = (() => {
     if (!current) return;
     const { menu, btn, backdrop, inSearch } = current;
     if (inSearch) {
-      // إقفال بحركة ناعمة (0.15s)
       menu.classList.add("closing");
       menu.style.pointerEvents = "none";
       setTimeout(() => menu.remove(), 150);
@@ -239,7 +219,6 @@ const UISelect = (() => {
     else if (k === "Escape") { e.preventDefault(); close(); }
     else if (k === "Tab") { close(); }
     else if (k.length === 1) {
-      // اكتب أول حرف عشان تروح للاختيار
       typed += k.toLowerCase();
       clearTimeout(typedTimer);
       typedTimer = setTimeout(() => { typed = ""; }, 600);
@@ -248,7 +227,6 @@ const UISelect = (() => {
     }
   }
 
-  // إقفال لما تضغط برة أو الصفحة تتحرك
   document.addEventListener("mousedown", (e) => {
     if (current && !current.menu.contains(e.target) && !current.btn.contains(e.target)) close();
   }, true);
@@ -266,12 +244,6 @@ const UISelect = (() => {
   return { enhance, enhanceAll, close };
 })();
 
-/* =========================================================
-   حركة الأزرار (Transitions)
-   1) مجموعات التابات (شراء/إيجار، دخول/حساب جديد، تابات الإعدادات...)
-      الخلفية بتتزحلق من الزرار القديم للجديد بدل ما تنط.
-   2) تأثير "موجة" (Ripple) خفيف مكان الضغطة على الأزرار.
-   ========================================================= */
 const SegIndicator = (() => {
   const SELECTOR = ".seg, .search-tabs, .auth-tabs, .settings-tabs";
 
@@ -293,7 +265,7 @@ const SegIndicator = (() => {
       ind.style.height = `${act.offsetHeight}px`;
       ind.style.transform = `translate(${act.offsetLeft}px, ${act.offsetTop}px)`;
       if (ind.classList.contains("no-anim")) {
-        void ind.offsetWidth; // يطبّق المكان الأول من غير حركة
+        void ind.offsetWidth;
         ind.classList.remove("no-anim");
       }
     }
@@ -313,7 +285,6 @@ const SegIndicator = (() => {
   return { attach, attachAll };
 })();
 
-// Ripple: دايرة خفيفة بتتمد من مكان الضغطة
 const RIPPLE_SELECTOR = ".btn, .tool-btn, .lang-btn, .user-btn, .google-btn, .seg > button, .seg > a, .search-tabs > button, .auth-tabs > button, .settings-tabs > button, .chips button, .type-chips button, .opt, .role-option label, .gender-picker label, .menu-toggle";
 document.addEventListener("pointerdown", (e) => {
   if (e.button > 0) return;
@@ -331,18 +302,10 @@ document.addEventListener("pointerdown", (e) => {
   ripple.addEventListener("animationend", () => ripple.remove());
 });
 
-/* =========================================================
-   ظهور الكتابة بنعومة (Motion blur)
-   - العناوين: كل كلمة بتظهر ورا التانية من ضبابية لواضحة مع حركة خفيفة
-   - الوصف تحت العنوان: بيظهر كله مرة واحدة بنفس الإحساس
-   - بيشتغل لما الكلام يظهر قدامك (وانت بتنزل، أو لما تبدّل تاب)
-   ========================================================= */
 const TextFX = (() => {
-  // نفس القايمة دي موجودة في style.css (عشان الكلام مايبانش قبل الحركة)
   const WORDS = ".hero-video h1, .section-head h2, .page-head h1, .auth-card h1, .auth-side h2, .prefs-card h1, .cta h2, .map-side-head h1, .wiz-q, .gate h2";
   const BLOCKS = ".hero-video .lead, .hero-video .badge, .section-head p, .page-head p, .auth-card .sub, .auth-side p, .auth-side .badge, .prefs-card > .sub, .cta p, .map-side-head p";
 
-  // الكلام اللي لسه مستني يظهر — بنشوف هل بقى قدام المستخدم (على الشاشة ومش مخفي)
   const pending = new Set();
   let timer = null;
   function onScreen(el) {
@@ -358,14 +321,12 @@ const TextFX = (() => {
   }
   function watch(el) {
     pending.add(el);
-    // فريمين عشان الحالة الأولى (ضبابي) تترسم الأول وبعدين الحركة تبدأ
     requestAnimationFrame(() => requestAnimationFrame(check));
-    if (!timer) timer = setInterval(check, 250); // بيلقط التابات اللي بتظهر بعدين
+    if (!timer) timer = setInterval(check, 250);
   }
   window.addEventListener("scroll", check, { passive: true });
   window.addEventListener("resize", check);
 
-  // تقسيم العنوان لكلمات (الكلمة العربي بتفضل كاملة فالحروف بتفضل متشبكة)
   function splitWords(el) {
     let i = 0;
     const walk = (node) => {
@@ -411,7 +372,6 @@ const TextFX = (() => {
   return { scan };
 })();
 
-// تحويل كل القوائم والتابات بعد ما الصفحة تجهز، وأي حاجة جديدة تتضاف بعد كده (زي جدول الأدمن)
 document.addEventListener("DOMContentLoaded", () => {
   UISelect.enhanceAll();
   SegIndicator.attachAll();

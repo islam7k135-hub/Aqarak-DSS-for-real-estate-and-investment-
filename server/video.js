@@ -1,11 +1,3 @@
-// =========================================================
-// فيديوهات الإعلانات
-// - على Vercel: Vercel Blob (المتصفح بيرفع الفيديو لـ Blob على طول، لأن Vercel
-//   مش بيقبل طلبات أكبر من 4.5 ميجا). محتاج BLOB_READ_WRITE_TOKEN (بيتحط لوحده
-//   لما تعمل Blob store من تبويب Storage وتربطه بالمشروع).
-// - على جهازك: الفيديو بيتحفظ في data/videos ويتعرض من /api/video/<اسم>
-// - وفي الحالتين ينفع لينك يوتيوب بدل الرفع.
-// =========================================================
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
@@ -20,13 +12,11 @@ const LOCAL_RE = /^\/api\/video\/(v_[a-z0-9]+\.(?:mp4|webm|mov))$/;
 const BLOB_RE = /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/videos\/[A-Za-z0-9._\-/]+$/i;
 const YT_RE = /^youtube:[A-Za-z0-9_-]{11}$/;
 
-// "blob" (Vercel Blob) / "local" (ملف على الجهاز) / "off" (على Vercel من غير Blob — يوتيوب بس)
 function mode() {
   if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
   return IS_VERCEL ? "off" : "local";
 }
 
-// كل فيديو مربوط بصاحبه: على Blob اسمه بيبدأ بـ videos/<id المستخدم>، وعلى الجهاز بـ v_<بصمة المستخدم>
 const ownerTag = (userId) => crypto.createHash("sha256").update(String(userId)).digest("hex").slice(0, 10);
 const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function ownedBy(v, userId) {
@@ -35,26 +25,22 @@ function ownedBy(v, userId) {
   return !!m && m[1].startsWith(`v_${ownerTag(userId)}`);
 }
 
-/** بيتأكد إن لينك الفيديو من مصدر مسموح وإنه بتاع المستخدم ده (owners = ids مسموحة)، ويرجّعه (أو null) */
 function clean(v, fail, owners = []) {
   if (v == null || v === "") return null;
   if (typeof v !== "string" || v.length > 400) fail(400, "err_video");
   if (YT_RE.test(v)) return v;
   const ok = BLOB_RE.test(v) || (() => { const m = v.match(LOCAL_RE); return m && fs.existsSync(path.join(VIDEO_DIR, m[1])); })();
   if (!ok) return fail(400, "err_video");
-  // محدش يقدر يحط (وبعدين يمسح) فيديو حد تاني
   if (!owners.filter(Boolean).some((id) => ownedBy(v, id))) return fail(403, "err_video");
   return v;
 }
 
-/** شكل الفيديو اللي بيروح للموقع */
 function toPublic(v) {
   if (!v) return null;
   if (YT_RE.test(v)) return { type: "youtube", id: v.slice(8) };
   return { type: "file", url: v };
 }
 
-/** مسح الفيديو لما الإعلان يتمسح أو الفيديو يتغيّر (من غير ما يوقّف أي حاجة لو فشل) */
 async function remove(v) {
   if (!v) return;
   try {
@@ -64,10 +50,9 @@ async function remove(v) {
       const { del } = await import("@vercel/blob");
       await del(v);
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {  }
 }
 
-/** على الجهاز: استقبال الفيديو (الطلب نفسه هو الملف) وحفظه */
 function saveLocal(req, fail, userId) {
   const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
   const ext = TYPES[type];
@@ -103,7 +88,6 @@ function saveLocal(req, fail, userId) {
   });
 }
 
-/** على الجهاز: عرض الفيديو مع دعم التقديم والترجيع (Range) */
 function serveLocal(req, res, name) {
   if (!/^v_[a-z0-9]+\.(?:mp4|webm|mov)$/.test(name)) return false;
   const file = path.join(VIDEO_DIR, name);
@@ -132,14 +116,12 @@ function serveLocal(req, res, name) {
   return true;
 }
 
-/** على Vercel: إصدار تصريح للمتصفح يرفع الفيديو لـ Blob مباشرة */
 async function blobToken(req, body, userId) {
   const { handleUpload } = await import("@vercel/blob/client");
   return handleUpload({
     body,
     request: req,
     onBeforeGenerateToken: async (pathname) => {
-      // الاسم لازم يبدأ بـ id صاحبه (videos/<id>.mp4) عشان نعرف الفيديو بتاع مين
       if (!/^videos\/[A-Za-z0-9._-]{1,100}$/.test(pathname) || !pathname.startsWith(`videos/${userId}.`)) throw new Error("Invalid pathname");
       return {
         allowedContentTypes: Object.keys(TYPES),

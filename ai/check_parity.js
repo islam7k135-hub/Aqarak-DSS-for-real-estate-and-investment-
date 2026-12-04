@@ -1,5 +1,3 @@
-// check_parity.js — بيتأكد إن نسخة Node (server/ai/estimator.js) بتطلّع نفس أرقام estimate.py بالظبط
-//   node ai/check_parity.js            (بعد python ai/parity_cases.py ...)
 const path = require("path");
 const fs = require("fs");
 const E = require(path.join(__dirname, "..", "server", "ai", "estimator.js"));
@@ -25,7 +23,6 @@ cases.forEach((c, i) => {
   if (JSON.stringify(got.location_used) !== JSON.stringify(exp.location_used)) return fail(i, `location_used py ${JSON.stringify(exp.location_used)} js ${JSON.stringify(got.location_used)}`, c);
   const ew = exp.warnings.map(stripHint), gw = got.warnings.map(stripHint);
   if (JSON.stringify(ew) !== JSON.stringify(gw)) return fail(i, `warnings\n  py: ${JSON.stringify(ew)}\n  js: ${JSON.stringify(gw)}`, c);
-  // الأرقام الخام من الأشجار (قبل التقريب) لازم تبقى متطابقة
   const raw = E._lastRaw();
   for (const k of Object.keys(c.raw)) {
     const rel = Math.abs(raw[k] - c.raw[k]) / Math.max(1, Math.abs(c.raw[k]));

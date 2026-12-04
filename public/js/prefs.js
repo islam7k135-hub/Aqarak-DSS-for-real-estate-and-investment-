@@ -1,10 +1,3 @@
-/* =========================================================
-   فورم التفضيلات — مستخدم في مكانين:
-   - wizard: سؤال سؤال بعد إنشاء الحساب (preferences)
-   - form: كل الأسئلة في صفحة واحدة (الإعدادات)
-   التفضيلات بتتحفظ في user.prefs وبتستخدم في ترشيح العقارات.
-   ========================================================= */
-
 const PrefsForm = {
   questions() {
     return [
@@ -28,10 +21,6 @@ const PrefsForm = {
     ];
   },
 
-  /**
-   * @param {HTMLElement} host
-   * @param {{mode:'wizard'|'form', initial?:object, role?:string, onSave:Function, onSkip?:Function}} opts
-   */
   mount(host, opts) {
     const questions = this.questions();
     const init = opts.initial || {};
@@ -128,7 +117,6 @@ const PrefsForm = {
           });
           const hint = host.querySelector("[data-budget-hint]");
           if (hint) hint.textContent = budgetHint();
-          // في الـ wizard: اختيار واحد → روح للسؤال اللي بعده تلقائياً
           if (opts.mode === "wizard" && index < questions.length - 1) setTimeout(() => { index++; render(); }, 220);
         }
         return;

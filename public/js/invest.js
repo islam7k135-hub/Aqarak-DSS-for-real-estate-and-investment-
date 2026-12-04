@@ -1,13 +1,3 @@
-/* =========================================================
-   حاسبة الاستثمار — جوه "عقاراتي" للمستثمر بس (dashboard#calc)
-   - بتختار عقار من عقاراتك (للبيع) أو تكتب أرقامك بنفسك
-   - بتحسب: ROI، العائد الإجمالي، العائد الصافي، فترة الاسترداد
-   - المعادلات نفسها في Invest (main.js) — نفس الأرقام في النافذة والمقارنة
-   الاستخدام:
-     const calc = InvestCalc.mount(host, { listings: () => [...] });
-     calc.select(id)   // افتح عقار معيّن
-     calc.refresh()    // قايمة العقارات اتغيّرت
-   ========================================================= */
 const InvestCalc = (() => {
   const FIELDS = [
     { key: "price", label: "inv_f_price", unit: "currency", min: 0, step: 10000, group: "buy" },
@@ -53,10 +43,9 @@ const InvestCalc = (() => {
       if (opts.onSelect) opts.onSelect(listing);
     }
 
-    /* --- الفورم --- */
     function renderForm() {
       const list = getList();
-      if (listing && !list.some((l) => l.id === listing.id)) listing = null; // العقار اتمسح أو بقى إيجار
+      if (listing && !list.some((l) => l.id === listing.id)) listing = null;
       const opts2 = [`<option value="" data-icon="pen">${esc(t("inv_manual"))}</option>`]
         .concat(list.map((l) => `<option value="${esc(l.id)}" data-icon="${esc(TYPE_ICON[l.type] || "house")}" ${listing && listing.id === l.id ? "selected" : ""}>${esc(loc(l.title))} — ${esc(fmtPrice(l.price))}</option>`));
 
@@ -115,7 +104,6 @@ const InvestCalc = (() => {
       });
     }
 
-    /* --- النتايج --- */
     function hints(r) {
       const set = (k, txt) => { const el = $h(`inv_hint_${k}`); if (el) el.textContent = txt; };
       set("costsPct", r.price ? `${t("inv_h_costs")} — ${money(r.costs)}` : t("inv_h_costs"));
@@ -186,7 +174,6 @@ const InvestCalc = (() => {
       formulas.innerHTML = formulasHTML(r);
     }
 
-    /* --- المعادلات بالأرقام --- */
     function formulasHTML(r) {
       const row = (name, formula, calc, result) => `
         <div class="inv-f">
@@ -210,7 +197,6 @@ const InvestCalc = (() => {
     update();
 
     return {
-      /** افتح عقار من عقاراتك (أو null = أرقام من عندي) */
       select(id) {
         const l = id ? getList().find((x) => x.id === id) : null;
         useListing(l);
@@ -218,7 +204,6 @@ const InvestCalc = (() => {
         update();
         return !!l;
       },
-      /** القايمة اتغيّرت (نشر / مسح / تغيير سعر) — من غير ما يمسح الأرقام اللي بيكتبها */
       refresh() {
         const active = document.activeElement;
         if (active && active.tagName === "INPUT" && form.contains(active)) return;

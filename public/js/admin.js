@@ -1,14 +1,7 @@
-/* =========================================================
-   لوحة تحكم الأدمن
-   - نظرة عامة: أرقام + رسوم بسيطة + أحدث المستخدمين والإعلانات
-   - المستخدمين: بحث، فلترة بالنوع، تغيير نوع الحساب، عرض، حذف
-   - الإعلانات: بحث، فلترة بالحالة، عرض، تمييز، إخفاء/إظهار، حذف
-   ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
   const me = Auth.current();
 
-  /* --- Gate: للأدمن بس --- */
   if (!me || me.role !== "admin") {
     const gate = $("gate");
     gate.classList.remove("hidden");
@@ -28,7 +21,7 @@
   document.querySelectorAll("[data-ico]").forEach((el) => { el.outerHTML = ICONS[el.dataset.ico]; });
 
   const ROLES = ["buyer", "investor", "broker", "admin"];
-  const locale = Lang.get() === "ar" ? "ar-EG-u-nu-latn" : "en-US"; // أرقام عادية زي باقي الموقع
+  const locale = Lang.get() === "ar" ? "ar-EG-u-nu-latn" : "en-US";
   const SEP = Lang.get() === "ar" ? "، " : ", ";
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "—");
   const avatarHTML = (u) => `<span class="avatar">${u.picture
@@ -38,7 +31,6 @@
     if (l.ownerId) { const u = Auth.users().find((x) => x.id === l.ownerId); return u ? u.name : (l.owner || "—"); }
     return l.owner || "—";
   };
-  /* --- Tabs --- */
   const TABS = ["overview", "users", "listings"];
   function showTab(tab) {
     if (!TABS.includes(tab)) tab = "overview";
@@ -53,10 +45,6 @@
   });
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
 
-  /* =======================================================
-     Overview
-     ======================================================= */
-  // رسم أعمدة أفقية بلون واحد مع القيمة مكتوبة جنب كل عمود
   function bars(host, rows) {
     const max = Math.max(1, ...rows.map((r) => r.value));
     if (!rows.some((r) => r.value)) { host.innerHTML = `<p class="hint">${esc(t("no_data"))}</p>`; return; }
@@ -96,7 +84,6 @@
     bars($("chartCities"), countBy(visible, "city", Object.keys(CITIES), cityName));
     bars($("chartTypes"), countBy(visible, "type", Object.keys(TYPES), typeName));
 
-    // أكتر الناس نشراً للعقارات (البروكرز والمستثمرين)
     const publishers = users
       .map((u) => ({ u, n: Listings.byOwner(u.id).length }))
       .filter((x) => x.n > 0)
@@ -127,9 +114,6 @@
       </button>`).join("");
   }
 
-  /* =======================================================
-     Users
-     ======================================================= */
   let userQuery = "";
   let roleFilter = "";
   $("roleFilter").innerHTML = [["", t("st_all")], ...ROLES.map((r) => [r, roleName(r)])]
@@ -215,7 +199,7 @@
     if (!sel || sel.dataset.roleFor === me.id || !ROLES.includes(sel.value)) return;
     sel.disabled = true;
     try {
-      await Auth.setRole(sel.dataset.roleFor, sel.value); // السيرفر بيبعتله إشعار
+      await Auth.setRole(sel.dataset.roleFor, sel.value);
       await Auth.loadUsers();
       toast(t("role_changed"), "success");
     } catch (err) {
@@ -238,15 +222,11 @@
     }
     renderAll();
   });
-  // عرض المستخدم من أي مكان في الصفحة (الجدول أو أحدث المستخدمين)
   document.addEventListener("click", (e) => {
     const v = e.target.closest("[data-view-user]");
     if (v) viewUser(v.dataset.viewUser);
   });
 
-  /* =======================================================
-     Listings
-     ======================================================= */
   let listingQuery = "";
   let statusFilter = "";
   $("statusFilter").innerHTML = [["", "st_all"], ["visible", "st_visible"], ["hidden", "st_hidden"], ["featured", "st_featured"]]
@@ -304,7 +284,6 @@
     const b = e.target.closest("[data-status]");
     if (b) { statusFilter = b.dataset.status; renderListings(); }
   });
-  // التوثيق / التمييز / الإخفاء / الحذف — بيتحفظوا على السيرفر (وكل الناس بتشوف التغيير)
   $("listingsBody").addEventListener("click", async (e) => {
     const f = e.target.closest("[data-feature]");
     const h = e.target.closest("[data-hide]");
@@ -340,13 +319,11 @@
   });
   document.addEventListener("listings:changed", () => renderAll());
 
-  /* --- Render --- */
   function renderAll() {
     renderOverview();
     renderUsers();
     renderListings();
   }
-  // اعرض النسخة المحفوظة على طول، وبعدين هات الحسابات الجديدة من السيرفر
   renderAll();
   showTab(location.hash.slice(1));
   Auth.loadUsers().then(renderAll).catch((err) => toast(t(err.message)));

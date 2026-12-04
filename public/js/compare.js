@@ -1,22 +1,12 @@
-/* =========================================================
-   مقارنة العقارات — لحد 4 عقارات جنب بعض
-   - كل صف فيه علامة "الأفضل" على أحسن قيمة
-   - تقييم من 100 لكل عقار (سعر المتر، السعر، المساحة، الغرف، التوثيق،
-     الصور والجولات، نزول السعر، ومدى مناسبته لتفضيلات المستخدم)
-   - "الأنسب في المقارنة دي" + أسباب الاختيار
-   - المستثمر: مجموعة "الاستثمار" (العائد الإجمالي والصافي، الاسترداد، ROI) من Invest في main.js
-   - اللينك ينفع يتبعت: compare?ids=a,b,c
-   ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
   const me = Auth.current();
   if (!me) return;
-  if (!canCompare(me)) { location.replace("/"); return; } // المقارنة للمشتري والمستثمر بس
+  if (!canCompare(me)) { location.replace("/"); return; }
 
-  // لينك مقارنة متبعت من حد → نحطه في قايمة المقارنة
   const urlIds = (new URLSearchParams(location.search).get("ids") || "").split(",").map((s) => s.trim()).filter(Boolean);
   if (urlIds.length) {
-    try { Store.set(Compare.KEY, urlIds.slice(0, Compare.MAX)); } catch (e) { /* ignore */ }
+    try { Store.set(Compare.KEY, urlIds.slice(0, Compare.MAX)); } catch (e) {  }
     history.replaceState(null, "", "compare");
   }
 
@@ -25,7 +15,6 @@
   const yesNo = (v) => (v ? `<span class="cmp-yes">${ICONS.check}${esc(t("cmp_yes"))}</span>` : `<span class="cmp-no">${esc(t("cmp_no"))}</span>`);
   const per = (l) => (l.purpose === "rent" ? ` <small>${esc(t("per_month"))}</small>` : "");
 
-  // حسابات الاستثمار (للمستثمر بس) — محفوظة لكل عقار عشان متتحسبش كذا مرة
   const investor = canInvest(me);
   const invCache = new Map();
   function inv(l, key) {
@@ -35,25 +24,19 @@
     return q ? q[key] : null;
   }
 
-  // نسبة تغيّر السعر من أول سعر (سالب = نزل، وده أحسن للمشتري)
   function trend(l) {
     const h = l.priceHistory || [];
     if (h.length < 2 || !h[0].price) return 0;
     return Math.round(((h[h.length - 1].price - h[0].price) / h[0].price) * 1000) / 10;
   }
 
-  /* --- المقاييس ---
-     better: "low" (الأقل أحسن) / "high" (الأكبر أحسن) / "bool" (أيوه أحسن) / بدون = معلومة بس
-     weight: وزنه في التقييم */
   const METRICS = [
     { group: "price", key: "price", label: "cmp_price", better: "low", weight: 15, why: "why_price",
       get: (l) => l.price, show: (v, l) => `${esc(fmtPrice(v))}${per(l)}` },
     { group: "price", key: "ppm", label: "cmp_ppm", better: "low", weight: 30, why: "why_ppm",
       get: (l) => (l.size ? l.price / l.size : null), show: (v) => `${esc(fmtNum(Math.round(v)))} <small>${esc(t("currency"))} / ${esc(t("sqm"))}</small>` },
-    // المشتري: العائد المكتوب في الإعلان بس. المستثمر عنده مجموعة "الاستثمار" كاملة تحت
     { group: "price", key: "yield", label: "cmp_yield", better: "high", weight: 6, why: "why_yield",
       get: (l) => (!investor && l.purpose === "sale" && l.yield ? l.yield : null), show: (v) => `${esc(v)}%` },
-    // للمستثمر بس — نفس معادلات حاسبة الاستثمار وبنفس الافتراضات
     { group: "invest", key: "inv_rent", label: "inv_rent_month",
       get: (l) => inv(l, "rent"), show: (v) => esc(fmtPrice(v)) },
     { group: "invest", key: "inv_gross", label: "inv_gross", better: "high", weight: 4,
@@ -91,14 +74,13 @@
   ];
   const GROUPS = [["price", "cmp_group_price"], ["invest", "cmp_group_invest"], ["space", "cmp_group_space"], ["place", "cmp_group_place"], ["trust", "cmp_group_trust"], ["you", "cmp_group_you"]];
 
-  /* --- الحساب: لكل مقياس، مين الأفضل، ودرجة كل عقار من 0 لـ 1 --- */
   function analyze(list) {
     const rows = [];
     const scores = list.map(() => ({ sum: 0, weight: 0 }));
     const wins = list.map(() => []);
     METRICS.forEach((m) => {
       const vals = list.map((l) => m.get(l));
-      if (vals.every((v) => v == null)) return; // المقياس ده مش موجود في أي عقار (زي العائد في الإيجار)
+      if (vals.every((v) => v == null)) return;
       const row = { m, vals, best: list.map(() => false) };
       if (m.better) {
         const nums = vals.map((v) => (m.better === "bool" ? (v ? 1 : 0) : v));
@@ -122,13 +104,12 @@
     });
     const pct = scores.map((s) => (s.weight ? Math.round((s.sum / s.weight) * 100) : 0));
     const top = Math.max(...pct);
-    const winner = pct.filter((p) => p === top).length === 1 ? pct.indexOf(top) : -1; // تعادل = مفيش فايز
+    const winner = pct.filter((p) => p === top).length === 1 ? pct.indexOf(top) : -1;
     return { rows, pct, winner, wins };
   }
 
-  /* --- الرسم --- */
   function render() {
-    invCache.clear(); // السعر ممكن يكون اتغيّر
+    invCache.clear();
     const list = Compare.ids().map((id) => Listings.get(id)).filter(Boolean);
     const purpose = list[0] ? list[0].purpose : "sale";
     $("cmpActions").innerHTML = list.length
@@ -151,7 +132,6 @@
 
     const { rows, pct, winner, wins } = analyze(list);
 
-    // الفايز + أسباب الاختيار
     let winnerHTML = "";
     if (winner >= 0) {
       const w = list[winner];
@@ -227,7 +207,6 @@
       </section>`;
   }
 
-  /* --- أحداث --- */
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-cmp-share]")) {
       const url = `${location.origin}${location.pathname.replace(/[^/]*$/, "")}compare?ids=${encodeURIComponent(Compare.ids().join(","))}`;

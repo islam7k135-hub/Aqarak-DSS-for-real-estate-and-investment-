@@ -18,7 +18,6 @@
   <div id="site-header"></div>
 
   <main class="auth-page">
-    <!-- الجانب الأصفر -->
     <aside class="auth-side">
       <video class="hero-bg" id="authVideo" muted loop playsinline preload="auto" aria-hidden="true"></video>
       <div class="hero-overlay"></div>
@@ -33,14 +32,12 @@
     <div class="auth-main">
       <div class="auth-card">
 
-        <!-- ===== Login / Signup ===== -->
         <section id="viewMain">
           <div class="auth-tabs" role="tablist">
             <button type="button" data-tab="login" data-i18n="tab_login"></button>
             <button type="button" data-tab="signup" data-i18n="tab_signup"></button>
           </div>
 
-          <!-- Login -->
           <form id="loginForm" novalidate>
             <h1 data-i18n="login_title"></h1>
             <p class="sub" data-i18n="login_sub"></p>
@@ -63,9 +60,7 @@
             <p class="switch-line"><span data-i18n="no_account"></span> <button type="button" class="link" data-tab="signup" data-i18n="tab_signup"></button></p>
           </form>
 
-          <!-- Signup -->
           <form id="signupForm" class="hidden" novalidate>
-            <!-- مؤشر الخطوات: 1 نوع الحساب → 2 البيانات → 3 التفضيلات -->
             <ol class="stepper" id="stepper">
               <li data-step="1"><span>1</span><b data-i18n="step_role"></b></li>
               <li data-step="2"><span>2</span><b data-i18n="step_info"></b></li>
@@ -73,7 +68,6 @@
             </ol>
             <div class="form-error hidden" data-error></div>
 
-            <!-- الخطوة 1: نوع الحساب -->
             <div id="suStep1">
               <h1 data-i18n="signup_title"></h1>
               <p class="sub" data-i18n="signup_sub"></p>
@@ -90,7 +84,6 @@
               </div>
             </div>
 
-            <!-- الخطوة 2: البيانات الشخصية -->
             <div id="suStep2" class="hidden">
               <h1 id="suStep2Title" data-i18n="step_info"></h1>
               <p class="sub" id="suStep2Sub" data-i18n="signup_sub"></p>
@@ -153,7 +146,6 @@
           </form>
         </section>
 
-        <!-- ===== Forgot password ===== -->
         <section id="viewForgot" class="hidden">
           <form id="forgotForm" novalidate>
             <h1 data-i18n="forgot_title"></h1>

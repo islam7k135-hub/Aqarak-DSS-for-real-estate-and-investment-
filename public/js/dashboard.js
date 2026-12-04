@@ -1,9 +1,3 @@
-/* =========================================================
-   dashboard = "عقاراتي" — للبروكر والمستثمر بس
-   العقارات اللي نزلها: مرات الحفظ، الرسايل، الحالة، تعديل / سعر / حذف
-   المستثمر: تاب "حاسبة الاستثمار" (#calc) بيحسب على عقاراته هو (invest.js)
-   (الأدمن ليه "الداشبورد" في admin، والمشتري مالوش الصفحة دي)
-   ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
   const me = Auth.current();
@@ -12,9 +6,8 @@
   if (!["broker", "investor"].includes(me.role)) { location.replace("/"); return; }
 
   const investor = canInvest(me);
-  let stats = {}; // { listingId: { favorites, chats, unread } }
+  let stats = {};
 
-  /* --- الراس --- */
   document.title = `${t("brand")} | ${t("page_my_listings")}`;
   $("dashRole").textContent = roleName(me.role);
   $("dashHello").textContent = t("page_my_listings");
@@ -24,14 +17,12 @@
     <a class="btn btn-primary" href="sell">${ICONS.plus}<span>${esc(t("dash_add"))}</span></a>
     <a class="btn btn-outline" href="messages">${ICONS.message}<span>${esc(t("messages"))}</span></a>`;
 
-  /* --- مساعدات --- */
   const locale = Lang.get() === "ar" ? "ar-EG-u-nu-latn" : "en-US";
   const fmtDate = (iso) => (iso ? new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) : "—");
   const thumb = (l) => `<span class="mini-thumb">${l.images && l.images[0]
     ? `<img src="${esc(l.images[0])}" alt="" loading="lazy" onerror="imgFail(this)">`
     : `<span class="img-fallback">${ICONS.house}</span>`}</span>`;
 
-  // عقاراتي: جدول بكل إعلان + مرات الحفظ والرسايل والحالة والإجراءات
   function render() {
     const mine = Listings.byOwner(me.id);
     const rows = mine.map((l) => {
@@ -75,8 +66,6 @@
       </section>`;
   }
 
-  /* --- تابات المستثمر: عقاراتي / حاسبة الاستثمار ---
-     #listings  أو  #calc  أو  #calc=<id> (يفتح الحاسبة على عقار معيّن) */
   let calc = null;
   function showTab(hash) {
     const [tab, id] = String(hash || "").replace(/^#/, "").split("=");
@@ -90,7 +79,7 @@
       listings: () => Listings.byOwner(me.id),
       onSelect: (l) => history.replaceState(null, "", l ? `#calc=${encodeURIComponent(l.id)}` : "#calc"),
     });
-    if (id) pendingId = calc.select(decodeURIComponent(id)) ? null : decodeURIComponent(id); // لسه مش متحمّل؟ نجرب تاني بعد التحديث
+    if (id) pendingId = calc.select(decodeURIComponent(id)) ? null : decodeURIComponent(id);
   }
   let pendingId = null;
   if (investor) {
@@ -104,7 +93,6 @@
     window.addEventListener("hashchange", () => showTab(location.hash));
   }
 
-  /* --- أحداث --- */
   $("dashBody").addEventListener("click", async (e) => {
     const analyze = e.target.closest("[data-analyze]");
     if (analyze) {
@@ -130,7 +118,7 @@
     }
   }, true);
 
-  render(); // من النسخة المحفوظة على طول
+  render();
   showTab(location.hash);
   Api.call("GET", "/api/dashboard").then((d) => { stats = d.listings || {}; render(); }).catch(() => {});
   document.addEventListener("listings:changed", () => {

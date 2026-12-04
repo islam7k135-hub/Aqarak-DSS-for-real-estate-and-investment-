@@ -1,14 +1,3 @@
-"""
-export_model.py - converts the House market AI model (price_models.joblib) into a file the site's
-Node API can read: server/ai/model.json.gz. After that the live site needs no Python at all.
-
-Run it every time you get a new (retrained) price_models.joblib:
-
-    python ai/export_model.py "C:\\path\\to\\models\\price_models.joblib"
-
-Needs the same packages as the AI itself (scikit-learn==1.9.1, pandas, numpy, joblib).
-Then run the parity check (see ai/README.md) to prove the Node version gives the same numbers.
-"""
 from __future__ import annotations
 
 import base64
@@ -33,7 +22,6 @@ def b64(arr: np.ndarray) -> str:
 
 
 def clean(v):
-    """numpy / pandas / NaN -> plain JSON values."""
     if isinstance(v, pd.Series):
         v = v.to_dict()
     if isinstance(v, dict):
@@ -50,7 +38,6 @@ def clean(v):
 
 
 def export_encoder(enc) -> dict:
-    """{column: {category name: code}} exactly as enc.transform would encode it (incl. infrequent groups)."""
     out = {}
     for i, col in enumerate(CAT_COLS):
         cats = [c for c in enc.categories_[i] if not (isinstance(c, float) and math.isnan(c))]
@@ -62,8 +49,6 @@ def export_encoder(enc) -> dict:
 
 
 def export_preprocessor(model) -> dict:
-    """HistGradientBoosting re-encodes categorical columns and moves them first; export that step.
-    Returns {order: [input column index per model feature], cat_maps: {model feature index: {code: inner}}}."""
     pre = getattr(model, "_preprocessor", None)
     n = model.n_features_in_
     if pre is None:
@@ -81,7 +66,7 @@ def export_preprocessor(model) -> dict:
                 mapping = {}
                 for inner, cat in enumerate(cats):
                     if isinstance(cat, float) and math.isnan(cat):
-                        continue  # missing stays missing
+                        continue
                     if float(cat) != int(cat):
                         raise SystemExit("non-integer category code in the model preprocessor")
                     mapping[str(int(cat))] = inner
@@ -95,11 +80,10 @@ def export_preprocessor(model) -> dict:
 
 
 def export_hgb(model) -> dict:
-    """All trees of one HistGradientBoostingRegressor as flat typed arrays."""
     values, feats, flags, lefts, rights, bitset_rows, tree_starts, bitsets = [], [], [], [], [], [], [], []
     node_base = bitset_base = 0
     for iteration in model._predictors:
-        (tree,) = iteration  # regression: one tree per iteration
+        (tree,) = iteration
         n = tree.nodes
         tree_starts.append(node_base)
         leaf = n["is_leaf"].astype(bool)
@@ -167,5 +151,5 @@ def main(path: str) -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        sys.exit(__doc__)
+        sys.exit('usage: python ai/export_model.py "C:\\path\\to\\models\\price_models.joblib"')
     main(sys.argv[1])

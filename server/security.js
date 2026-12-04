@@ -1,19 +1,7 @@
-// =========================================================
-// الحماية
-// - IP الحقيقي للزائر (من غير ما حد يقدر يزوّره)
-// - منع الإيميلات المؤقتة / الوهمية (قايمة + التأكد إن الدومين بيستقبل إيميلات)
-// - قواعد كلمة المرور
-// - التأكد إن الطلب جاي من الموقع نفسه (حماية زيادة من CSRF)
-// - حد عام لعدد الطلبات من نفس الـ IP (ضد السبام والـ flood)
-// ملحوظة: هجمات الـ DDoS الكبيرة بيصدّها Vercel نفسه قبل ما توصل للسيرفر.
-// =========================================================
 const dns = require("dns").promises;
 
 const IS_VERCEL = !!process.env.VERCEL;
 
-/* ---------- IP الزائر ----------
-   على Vercel: x-real-ip / x-vercel-forwarded-for بيحطهم Vercel نفسه (الزائر مش بيقدر يغيّرهم).
-   على جهازك: عنوان الاتصال (أو cf-connecting-ip لو اللينك المؤقت من Cloudflare). */
 function clientIp(req) {
   const h = req.headers || {};
   const first = (v) => String(v || "").split(",")[0].trim();
@@ -21,8 +9,6 @@ function clientIp(req) {
   return first(h["cf-connecting-ip"]) || (req.socket && req.socket.remoteAddress) || "?";
 }
 
-/* ---------- الإيميلات المؤقتة / الوهمية ---------- */
-// أشهر خدمات الإيميل المؤقت (اللي بيتعمل في ثانية ويتمسح لوحده)
 const DISPOSABLE = new Set(`
 10minutemail.com 10minutemail.net 10minutemail.co.uk 10minemail.com 20minutemail.com 30minutemail.com 33mail.com
 anonbox.net anonymbox.com armyspy.com binkmail.com bobmail.info boximail.com burnermail.io byom.de
@@ -52,12 +38,10 @@ jetable.fr.nf nospam.ze.tc nomail.xl.cx mega.zik.dj speed.1s.fr courriel.fr.nf m
 monemail.fr.nf monmail.fr.nf zetmail.com zippymail.info zoemail.org mail.tm mailto.plus fexpost.com
 fexbox.org mailbox.in.ua rover.info inpwa.com intempmail.com tempmailin.com luxusmail.org emailnax.com
 `.trim().split(/\s+/));
-// أسامي بتبان في دومينات الإيميل المؤقت
 const DISPOSABLE_HINT = /(?:^|[.-])(?:temp-?mail|tmp-?mail|10-?minute|throw-?away|trash-?mail|fake-?mail|fake-?inbox|guerrilla|mailinator|yopmail|disposable|burner-?mail|spam-?box|getnada|maildrop|mohmal)/i;
-// دومينات معروفة وشغالة — مش محتاجة نسأل عليها
 const TRUSTED = new Set("gmail.com googlemail.com yahoo.com ymail.com hotmail.com outlook.com live.com msn.com icloud.com me.com mac.com aol.com proton.me protonmail.com gmx.com gmx.net zoho.com yandex.com mail.ru".split(" "));
 
-const mxCache = new Map(); // domain → { ok, at }
+const mxCache = new Map();
 async function domainReceivesMail(domain) {
   const c = mxCache.get(domain);
   if (c && Date.now() - c.at < 6 * 3600 * 1000) return c.ok;
@@ -67,9 +51,9 @@ async function domainReceivesMail(domain) {
     ok = Array.isArray(mx) && mx.some((r) => r && r.exchange && r.exchange !== ".");
   } catch (e) {
     const code = e && e.code;
-    if (code === "ENOTFOUND") ok = false;                          // الدومين مش موجود أصلاً → وهمي
-    else if (code === "ENODATA") ok = await hasAddress(domain);    // من غير MX بس ليه عنوان = ممكن يستقبل
-    else ok = true;                                                // الـ DNS بطيء/واقع → منمنعش الناس بسببه
+    if (code === "ENOTFOUND") ok = false;
+    else if (code === "ENODATA") ok = await hasAddress(domain);
+    else ok = true;
   }
   mxCache.set(domain, { ok, at: Date.now() });
   if (mxCache.size > 2000) mxCache.clear();
@@ -82,13 +66,12 @@ function withTimeout(p, ms) {
   return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error("timeout"), { code: "ETIMEOUT" })), ms))]);
 }
 
-/** بيرجع مفتاح خطأ لو الإيميل مؤقت أو وهمي، أو null لو تمام */
 async function emailProblem(email) {
   const domain = String(email).split("@")[1] || "";
   if (!domain || domain.length > 253 || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain) || domain.includes("..")) return "err_email";
   if (TRUSTED.has(domain)) return null;
   const parts = domain.split(".");
-  for (let i = 0; i < parts.length - 1; i++) {        // sub.mailinator.com كمان
+  for (let i = 0; i < parts.length - 1; i++) {
     if (DISPOSABLE.has(parts.slice(i).join("."))) return "err_email_disposable";
   }
   if (DISPOSABLE_HINT.test(domain)) return "err_email_disposable";
@@ -96,9 +79,7 @@ async function emailProblem(email) {
   return null;
 }
 
-/* ---------- كلمة المرور ---------- */
 const COMMON = new Set("password password1 password123 12345678 123456789 1234567890 qwerty123 qwertyuiop 11111111 00000000 abc12345 abcd1234 iloveyou 1q2w3e4r 1qaz2wsx aa123456 a1234567 asdf1234 zxcvbnm1 admin123 welcome1 letmein1 passw0rd 87654321 12341234 11223344 qwer1234".split(" "));
-/** 8 حروف على الأقل، فيها حرف ورقم، ومش من الباسوردات المشهورة */
 function passwordProblem(p) {
   if (typeof p !== "string" || p.length < 8 || p.length > 200) return "err_pass_len";
   if (!/[a-z؀-ۿ]/i.test(p) || !/\d/.test(p)) return "err_pass_weak";
@@ -106,18 +87,15 @@ function passwordProblem(p) {
   return null;
 }
 
-/* ---------- الطلب جاي من الموقع نفسه؟ ----------
-   المتصفحات بتبعت Origin مع أي طلب بيغيّر حاجة. لو جاي من موقع تاني → مرفوض. */
 function sameOrigin(req) {
   const origin = req.headers.origin;
-  if (!origin) return true; // مش من متصفح (أو طلب عادي من نفس الصفحة في متصفحات قديمة)
+  if (!origin) return true;
   let host;
   try { host = new URL(origin).host; } catch (e) { return false; }
   const own = String(req.headers["x-forwarded-host"] || req.headers.host || "");
   return !!own && host === own;
 }
 
-/* ---------- حد عام لكل IP (في الذاكرة — سريع ومن غير قاعدة بيانات) ---------- */
 const flood = new Map();
 function floodCheck(ip, max = 300, windowMs = 60 * 1000) {
   const t = Date.now();

@@ -1,10 +1,3 @@
-/* =========================================================
-   صفحة الخريطة (GIS)
-   - كل العقارات على خريطة بورسعيد بعلامات فيها السعر
-   - القلم: ارسم حوالين أي منطقة → تظهر العقارات اللي جواها بس
-   - الدايرة: اسحب دايرة من المركز → نفس الفكرة
-   - فلاتر: بيع / إيجار / نوع العقار
-   ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
@@ -18,9 +11,8 @@
   const state = { purpose: "", type: "", shape: null, tool: null, activeId: focusId || null };
   let map = null;
   let drawing = null;
-  const markers = new Map(); // id → { marker, el }
+  const markers = new Map();
 
-  /* --- Data --- */
   function filtered() {
     return Listings.all().filter((l) => {
       if (!listingCoords(l)) return false;
@@ -31,7 +23,6 @@
   }
   const inside = (l) => shapeContains(state.shape, listingCoords(l));
 
-  /* --- Markers --- */
   function renderMarkers() {
     markers.forEach(({ marker }) => marker.remove());
     markers.clear();
@@ -50,7 +41,6 @@
     updateCompact();
   }
 
-  // عقارات كتير والخريطة بعيدة → نقط صغيرة بدل الأسعار (عشان ميركبوش على بعض)
   function updateCompact() {
     if (!map) return;
     $("map").classList.toggle("map-compact", map.getZoom() < 16 && markers.size > 30);
@@ -74,7 +64,6 @@
     }
   }
 
-  /* --- Results list --- */
   function renderList() {
     const all = filtered();
     const list = (state.shape ? all.filter(inside) : all)
@@ -109,7 +98,6 @@
     renderList();
   }
 
-  /* --- Drawing tools --- */
   function setTool(tool) {
     state.tool = tool;
     document.querySelectorAll("[data-tool]").forEach((b) => b.classList.toggle("active", b.dataset.tool === tool));
@@ -119,7 +107,7 @@
   function startTool(tool) {
     if (!map) return;
     if (drawing) { drawing.cancel(); drawing = null; }
-    if (state.tool === tool) { setTool(null); return; } // الضغط تاني = إلغاء
+    if (state.tool === tool) { setTool(null); return; }
     setTool(tool);
     drawing = GeoMap.startDrawing(map, tool, (result) => {
       drawing = null;
@@ -149,7 +137,6 @@
     if (e.key === "Escape" && drawing) { drawing.cancel(); drawing = null; setTool(null); }
   });
 
-  /* --- Filters --- */
   $("purposeSeg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-purpose]");
     if (!b) return;
@@ -159,10 +146,8 @@
   });
   $("typeSel").addEventListener("change", (e) => { state.type = e.target.value; renderAll(); });
 
-  // إعلانات جديدة وصلت من السيرفر
   document.addEventListener("listings:changed", () => { if (map) renderAll(); else renderList(); });
 
-  /* --- Init --- */
   renderList();
   GeoMap.create($("map"), { center: MAP_CENTER, zoom: MAP_ZOOM, gestures: "greedy" })
     .then((m) => {

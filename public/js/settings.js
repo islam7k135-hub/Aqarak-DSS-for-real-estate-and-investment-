@@ -1,7 +1,3 @@
-/* =========================================================
-   صفحة الإعدادات: الملف الشخصي والصورة، التفضيلات،
-   كلمة المرور، وتبديل/حذف الحساب
-   ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
   let user = Auth.current();
@@ -19,10 +15,8 @@
   }
   $("settingsArea").classList.remove("hidden");
 
-  /* --- Icons in tabs --- */
   document.querySelectorAll("[data-ico]").forEach((el) => { el.outerHTML = ICONS[el.dataset.ico]; });
 
-  /* --- Sidebar mini profile --- */
   function avatarInner(u) {
     return u.picture
       ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">`
@@ -40,7 +34,6 @@
   }
   renderMini();
 
-  /* --- Tabs --- */
   const TABS = ["profile", "prefs", "security", "account"];
   function showTab(tab) {
     if (!TABS.includes(tab)) tab = "profile";
@@ -56,7 +49,6 @@
   window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
   showTab(location.hash.slice(1));
 
-  /* --- Helpers --- */
   function showError(form, key) {
     const box = form.querySelector("[data-error]");
     box.textContent = t(key);
@@ -73,9 +65,6 @@
     location.reload();
   }
 
-  /* =======================================================
-     Profile
-     ======================================================= */
   const profileForm = $("panel-profile");
   let picture = user.picture || "";
 
@@ -107,7 +96,7 @@
     const file = e.target.files[0];
     e.target.value = "";
     if (!file || !file.type.startsWith("image/")) return;
-    try { picture = await compressImage(file, 320, 0.8); renderAvatar(); } catch (err) { /* ignore */ }
+    try { picture = await compressImage(file, 320, 0.8); renderAvatar(); } catch (err) {  }
   });
   $("avatarRemove").addEventListener("click", () => { picture = ""; renderAvatar(); });
 
@@ -150,9 +139,6 @@
     savedAndReload("profile");
   });
 
-  /* =======================================================
-     Preferences
-     ======================================================= */
   PrefsForm.mount($("prefsHost"), {
     mode: "form",
     role: user.role,
@@ -167,9 +153,6 @@
     },
   });
 
-  /* =======================================================
-     Security
-     ======================================================= */
   const secForm = $("panel-security");
   const hasPassword = !!user.hasPassword;
   $("googleNote").classList.toggle("hidden", hasPassword);
@@ -196,9 +179,6 @@
     if (!hasPassword) setTimeout(() => location.reload(), 800);
   });
 
-  /* =======================================================
-     Account
-     ======================================================= */
   $("switchAccount").addEventListener("click", async () => {
     await Auth.logout();
     location.href = "auth#login";

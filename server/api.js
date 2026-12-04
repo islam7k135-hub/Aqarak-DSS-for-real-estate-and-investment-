@@ -1,22 +1,3 @@
-// =========================================================
-// API الحسابات — نفس الكود بيشتغل على جهازك وعلى Vercel
-//
-//  POST   /api/auth/register      إنشاء حساب
-//  POST   /api/auth/login         تسجيل دخول
-//  POST   /api/auth/logout        تسجيل خروج
-//  GET    /api/auth/me            مين مسجل دخول دلوقتي
-//  POST   /api/auth/forgot        طلب كود استرجاع كلمة المرور
-//  POST   /api/auth/reset         تغيير كلمة المرور بالكود
-//  POST   /api/auth/google        الدخول بـ Google (لو متفعّل)
-//  PATCH  /api/me                 تعديل البيانات / التفضيلات
-//  POST   /api/me/password        تغيير كلمة المرور
-//  DELETE /api/me                 حذف الحساب
-//  GET    /api/admin/users        (أدمن) كل الحسابات
-//  PATCH  /api/admin/users/:id    (أدمن) تغيير نوع الحساب
-//  DELETE /api/admin/users/:id    (أدمن) حذف حساب
-//
-// الأخطاء بترجع كـ { error: "err_..." } — نفس مفاتيح الترجمة اللي في الموقع.
-// =========================================================
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
@@ -32,21 +13,18 @@ const MOBILE_RE = /^(?:\+?20)?0?1[0125]\d{8}$/;
 const SESSION_DAYS = 30;
 const COOKIE = "aqarak_sid";
 
-/* ---------- أخطاء ---------- */
 class ApiError extends Error {
   constructor(status, key) { super(key); this.status = status; }
 }
 const fail = (status, key) => { throw new ApiError(status, key); };
 
-/* ---------- الإعدادات (متغيرات البيئة) ---------- */
-// سر توقيع الجلسات: على Vercel لازم SESSION_SECRET، وعلى جهازك بيتعمل لوحده في data/secret.key
 let localSecret = null;
 function sessionSecret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
   if (IS_VERCEL) fail(500, "err_not_configured");
   if (!localSecret) {
     const file = path.join(DATA_DIR, "secret.key");
-    try { localSecret = fs.readFileSync(file, "utf8").trim(); } catch (e) { /* أول مرة */ }
+    try { localSecret = fs.readFileSync(file, "utf8").trim(); } catch (e) {  }
     if (!localSecret) {
       localSecret = crypto.randomBytes(32).toString("hex");
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -55,7 +33,6 @@ function sessionSecret() {
   }
   return localSecret;
 }
-// الطلب جاي من الجهاز نفسه فعلاً؟ (مش من "Share Online" أو أي بروكسي) — المميزات التجريبية بتشتغل هنا بس
 function isLocalRequest(req) {
   if (IS_VERCEL || process.env.AQARAK_PUBLIC === "1") return false;
   const h = req.headers || {};
@@ -63,8 +40,6 @@ function isLocalRequest(req) {
   const ip = String((req.socket && req.socket.remoteAddress) || "");
   return ip === "127.0.0.1" || ip === "::1" || ip === "::ffff:127.0.0.1";
 }
-// كود الأدمن: على Vercel من ADMIN_CODE (مش مكتوب في الكود عشان الريبو عام)، وعلى جهازك 2005 لو مش متحدد
-// الكود ممكن يبقى قصير (زي 2005) — عشان كده فيه قفل عام: ADMIN_TRIES_PER_DAY محاولة في اليوم من كل الناس
 const ADMIN_TRIES_PER_DAY = 20;
 function adminCode(req) {
   const env = String(process.env.ADMIN_CODE || "").trim();
@@ -72,7 +47,6 @@ function adminCode(req) {
   return req && isLocalRequest(req) ? "2005" : "";
 }
 
-/* ---------- كلمات المرور (scrypt) ---------- */
 function hashPassword(password) {
   return new Promise((resolve, reject) => {
     const salt = crypto.randomBytes(16);
@@ -93,17 +67,14 @@ function verifyPassword(password, stored) {
     });
   });
 }
-// هاش ثابت بيستخدم لما الإيميل مش موجود — عشان وقت الرد يبقى نفسه
 let dummyHash = null;
 async function burnTime(password) {
   if (!dummyHash) dummyHash = await hashPassword("aqarak-dummy-password");
   await verifyPassword(password, dummyHash);
 }
 
-/* ---------- الجلسات (كوكي موقّعة) ---------- */
 const b64url = (buf) => Buffer.from(buf).toString("base64url");
 const sign = (data) => b64url(crypto.createHmac("sha256", sessionSecret()).update(data).digest());
-// بصمة كلمة المرور: لما الباسورد يتغيّر، كل الجلسات القديمة تبطل
 const passMark = (user) => crypto.createHash("sha256").update(`${user.id}:${user.pass_hash || "none"}`).digest("hex").slice(0, 12);
 
 function makeToken(user) {
@@ -155,19 +126,15 @@ async function requireUser(req, store) {
   return user;
 }
 
-/* ---------- حماية من التخمين والسبام (محاولات كتير ورا بعض) ----------
-   العدّاد محفوظ في قاعدة البيانات، فبيشتغل حتى لو Vercel شغّل كذا نسخة من السيرفر.
-   وفيه نسخة في الذاكرة كمان عشان نرفض بسرعة من غير ما نسأل قاعدة البيانات. */
 const attempts = new Map();
 async function limit(key, max, windowMs) {
   const now = Date.now();
   const rec = attempts.get(key);
-  if (rec && rec.reset > now && rec.n >= max) fail(429, "err_too_many"); // معروف إنه زاد — من غير قاعدة بيانات
+  if (rec && rec.reset > now && rec.n >= max) fail(429, "err_too_many");
   let n;
   try {
     n = await (await getStore()).hit(key, windowMs);
   } catch (e) {
-    // قاعدة البيانات مش متاحة → نكمّل بالعدّاد اللي في الذاكرة
     n = rec && rec.reset > now ? rec.n + 1 : 1;
   }
   attempts.set(key, { n, reset: rec && rec.reset > now ? rec.reset : now + windowMs });
@@ -176,10 +143,9 @@ async function limit(key, max, windowMs) {
 }
 async function clearLimit(key) {
   attempts.delete(key);
-  try { await (await getStore()).clearHits(key); } catch (e) { /* مش مشكلة */ }
+  try { await (await getStore()).clearHits(key); } catch (e) {  }
 }
 
-/* ---------- شكل المستخدم اللي بيرجع للموقع (من غير الباسورد) ---------- */
 function publicUser(u) {
   return {
     id: u.id,
@@ -199,17 +165,14 @@ function publicUser(u) {
   };
 }
 
-/* ---------- التحقق من البيانات ---------- */
 const str = (v, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const normEmail = (v) => str(v, 254).toLowerCase();
 const normMobile = (v) => String(v || "").replace(/[\s-]/g, "");
 
-// 8 حروف على الأقل، فيها حرف ورقم، ومش من الباسوردات المشهورة (server/security.js)
 function checkPassword(p) {
   const problem = security.passwordProblem(p);
   if (problem) fail(400, problem);
 }
-// البيانات الشخصية — partial=true في التعديل (الحقل اللي مش مبعوت مش بيتغيّر)
 function cleanProfile(body, partial) {
   const out = {};
   const has = (k) => !partial || k in body;
@@ -244,7 +207,6 @@ function cleanProfile(body, partial) {
   }
   return out;
 }
-// التفضيلات: بنحتفظ بالحقول المعروفة بس وبالشكل الصح (أي حاجة تانية بتتشال)
 const PREF_TYPES = ["apartment", "villa", "duplex", "chalet", "office", "land"];
 const PREF_CITIES = ["east", "arab", "manakh", "zohour", "dawahy", "south", "west", "portfouad"];
 function cleanPrefs(prefs) {
@@ -266,7 +228,6 @@ function cleanPrefs(prefs) {
     updatedAt: new Date().toISOString(),
   };
 }
-// الصورة الشخصية: لينك https (زي صورة Google) أو صورة صغيرة متصغّرة من الموقع (data:image)
 function cleanPicture(v) {
   if (typeof v !== "string" || !v) return "";
   if (/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(v)) {
@@ -284,7 +245,6 @@ function codesMatch(a, b) {
 const newId = () => `u_${Date.now().toString(36)}${crypto.randomBytes(5).toString("hex")}`;
 const sha = (v) => crypto.createHash("sha256").update(String(v)).digest("hex");
 
-/* ---------- الدخول بـ Google (اختياري) ---------- */
 async function verifyGoogle(credential) {
   const clientId = (process.env.GOOGLE_CLIENT_ID || "").trim();
   if (!clientId) fail(400, "google_not_configured");
@@ -303,7 +263,6 @@ async function verifyGoogle(credential) {
   return { sub: info.sub, email: String(info.email).toLowerCase(), name: info.name || "", given_name: info.given_name || "", picture: info.picture || "" };
 }
 
-/* ---------- إرسال الإيميل (اختياري: Resend) ---------- */
 async function sendResetEmail(email, code) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -326,18 +285,13 @@ async function sendResetEmail(email, code) {
   return true;
 }
 
-/* =========================================================
-   الـ Routes
-   ========================================================= */
 const routes = {
-  /* ----- تسجيل ----- */
   async "POST /api/auth/register"({ req, res, body, store }) {
     await limit(`reg:${clientIp(req)}`, 20, 60 * 60 * 1000);
     const role = body.role;
     if (!ROLES.includes(role)) fail(400, "err_role");
     if (role === "admin") {
       await limit(`admin:${clientIp(req)}`, 10, 60 * 60 * 1000);
-      // قفل عام لكل الناس مع بعض: محدش يقدر يجرّب الـ 10,000 رقم حتى لو غيّر الـ IP
       await limit("admin:all", ADMIN_TRIES_PER_DAY, 24 * 60 * 60 * 1000);
       const expected = adminCode(req);
       if (!expected || !codesMatch(str(body.adminCode, 50), expected)) fail(403, "err_admin_code");
@@ -353,7 +307,6 @@ const routes = {
       email = normEmail(body.email);
       if (!EMAIL_RE.test(email)) fail(400, "err_email");
       checkPassword(body.password);
-      // إيميل مؤقت أو دومين مش موجود → مرفوض
       const problem = await security.emailProblem(email);
       if (problem) fail(400, problem);
       passHash = await hashPassword(body.password);
@@ -377,7 +330,6 @@ const routes = {
     return { status: 201, data: { user: publicUser(user) } };
   },
 
-  /* ----- دخول ----- */
   async "POST /api/auth/login"({ req, res, body, store }) {
     const email = normEmail(body.email);
     const password = typeof body.password === "string" ? body.password : "";
@@ -404,21 +356,19 @@ const routes = {
     return { user: user ? publicUser(user) : null };
   },
 
-  /* ----- نسيت كلمة المرور ----- */
   async "POST /api/auth/forgot"({ req, body, store }) {
     const email = normEmail(body.email);
     if (!EMAIL_RE.test(email)) fail(400, "err_email");
     await limit(`forgot:${clientIp(req)}`, 10, 60 * 60 * 1000);
     await limit(`forgot:${email}`, 3, 15 * 60 * 1000);
     const emailReady = !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
-    // على جهازك من غير إيميل: الكود بيظهر على الشاشة (للتجربة بس)
     const demo = !emailReady && isLocalRequest(req);
     if (!emailReady && !demo) fail(503, "err_reset_unavailable");
 
     const user = await store.getUserByEmail(email);
     if (!user) {
       if (demo) fail(404, "err_no_user");
-      return { ok: true }; // على الموقع الحقيقي مش بنقول الإيميل موجود ولا لأ
+      return { ok: true };
     }
     const code = String(crypto.randomInt(100000, 1000000));
     await store.saveReset(email, sha(`${email}:${code}`), new Date(Date.now() + 15 * 60 * 1000).toISOString());
@@ -431,7 +381,7 @@ const routes = {
     const email = normEmail(body.email);
     const code = str(body.code, 10);
     await limit(`reset:${clientIp(req)}`, 20, 60 * 60 * 1000);
-    await limit(`reset-mail:${email}`, 8, 60 * 60 * 1000); // تخمين الكود: 8 محاولات في الساعة بس لكل إيميل (من أي جهاز)
+    await limit(`reset-mail:${email}`, 8, 60 * 60 * 1000);
     const r = await store.getReset(email);
     if (!r || new Date(r.expires_at).getTime() < Date.now() || r.attempts >= 5) {
       if (r) await store.deleteReset(email);
@@ -450,20 +400,16 @@ const routes = {
     return { ok: true };
   },
 
-  /* ----- Google ----- */
   async "POST /api/auth/google"({ req, res, body, store }) {
     await limit(`google:${clientIp(req)}`, 30, 15 * 60 * 1000);
     const g = await verifyGoogle(body.credential);
     let user = (await store.getUserByGoogleSub(g.sub)) || (await store.getUserByEmail(g.email));
     if (!user) {
-      // حساب جديد → الموقع يكمّل خطوات التسجيل
       return { needsSignup: true, profile: { email: g.email, name: g.name, given_name: g.given_name, picture: g.picture } };
     }
     const patch = {};
     if (!user.google_sub) {
       patch.google_sub = g.sub;
-      // أول ربط بـ Google لحساب اتعمل بباسورد: الباسورد القديم بيتشال وكل جلساته بتقفل
-      // (عشان لو حد عمل حساب بإيميلك قبلك، ميفضلش معاه دخول بعد ما تربطه انت بـ Google)
       if (user.pass_hash) patch.pass_hash = null;
     }
     if (!user.picture && g.picture) patch.picture = cleanPicture(g.picture);
@@ -472,19 +418,17 @@ const routes = {
     return { user: publicUser(user) };
   },
 
-  /* ----- حسابي ----- */
   async "PATCH /api/me"({ req, body, store }) {
     const user = await requireUser(req, store);
     const patch = cleanProfile(body, true);
     if ("prefs" in body) patch.prefs = cleanPrefs(body.prefs);
     if ("picture" in body) patch.picture = cleanPicture(body.picture);
-    // المستخدم يقدر يبدّل بين مشتري / مستثمر / بروكر بس (الأدمن بيتعمل بالكود أو من لوحة التحكم)
     if ("role" in body && body.role !== user.role) {
       if (user.role === "admin" || !["buyer", "investor", "broker"].includes(body.role)) fail(403, "err_role");
       patch.role = body.role;
     }
     const updated = await store.updateUser(user.id, patch);
-    if (patch.prefs) await hooks.onPrefs(store, user.id); // تذكير "حدد تفضيلاتك" يتشال
+    if (patch.prefs) await hooks.onPrefs(store, user.id);
     if (patch.name && patch.name !== user.name) await hooks.onName(store, user.id, patch.name);
     return { user: publicUser(updated) };
   },
@@ -496,7 +440,7 @@ const routes = {
     checkPassword(body.password);
     const updated = await store.updateUser(user.id, { pass_hash: await hashPassword(body.password) });
     await hooks.onPassword(store, updated);
-    setSession(req, res, updated); // الجلسة دي تفضل شغالة، والباقي يبطل
+    setSession(req, res, updated);
     return { user: publicUser(updated) };
   },
 
@@ -508,7 +452,6 @@ const routes = {
     return { ok: true };
   },
 
-  /* ----- الأدمن ----- */
   async "GET /api/admin/users"({ req, store }) {
     const me = await requireUser(req, store);
     if (me.role !== "admin") fail(403, "err_forbidden");
@@ -537,11 +480,9 @@ const routes = {
   },
 };
 
-// الإعلانات والمفضلة والإشعارات والمحادثات والبحث المحفوظ (server/features.js)
 const { routes: featureRoutes, hooks } = require("./features")({ fail, requireUser, str, limit });
 Object.assign(routes, featureRoutes);
 
-// تقدير الأسعار بالذكاء الاصطناعي (server/ai) — الموديل بيتحمّل أول مرة حد يطلب تقدير
 const aiSite = require("./ai/site");
 Object.assign(routes, {
   async "GET /api/ai/status"() {
@@ -556,7 +497,6 @@ Object.assign(routes, {
   },
 });
 
-// بيلاقي الـ route المناسب (بما فيها اللي فيها :id)
 function match(method, pathname) {
   const clean = pathname.replace(/\/+$/, "");
   for (const key of Object.keys(routes)) {
@@ -578,7 +518,6 @@ function match(method, pathname) {
 }
 
 function readBody(req) {
-  // Vercel ساعات بيكون قرا الـ body بالفعل
   if (req.body !== undefined) {
     if (typeof req.body === "object" && req.body !== null && !Buffer.isBuffer(req.body)) return Promise.resolve(req.body);
     try { return Promise.resolve(JSON.parse(String(req.body || "{}"))); } catch (e) { return Promise.reject(new ApiError(400, "err_generic")); }
@@ -588,7 +527,6 @@ function readBody(req) {
     const chunks = [];
     req.on("data", (c) => {
       size += c.length;
-      // 4.5 MB (حد Vercel) — عشان صور الإعلان وصورة الـ 360
       if (size > 4.5 * 1024 * 1024) { reject(new ApiError(413, "err_image_big")); req.destroy(); return; }
       chunks.push(c);
     });
@@ -609,7 +547,6 @@ function send(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-// فحص الإعدادات: افتح /api/health — بيقول كل إعداد موجود ولا لأ (من غير ما يعرض أي قيمة سرية)
 async function health(res) {
   let database = "missing";
   if (databaseUrl() || !IS_VERCEL) {
@@ -638,18 +575,15 @@ async function handleApi(req, res, pathname) {
   try {
     const method = req.method || "GET";
     if (method === "GET" && pathname.replace(/\/+$/, "") === "/api/health") return await health(res);
-    // طلبات كتير جداً من نفس الجهاز (سبام / flood)
     if (!security.floodCheck(clientIp(req))) fail(429, "err_too_many");
     const found = match(method, pathname);
     if (!found) fail(404, "err_not_found");
-    // أي طلب بيغيّر حاجة لازم يكون جاي من الموقع نفسه
     if (method !== "GET" && method !== "HEAD" && (!security.sameOrigin(req) || req.headers["sec-fetch-site"] === "cross-site")) fail(403, "err_forbidden");
     let body = {};
-    const rawUpload = method === "POST" && pathname.replace(/\/+$/, "") === "/api/uploads/video"; // ملف فيديو مش JSON
+    const rawUpload = method === "POST" && pathname.replace(/\/+$/, "") === "/api/uploads/video";
     if (rawUpload) {
       if (!/^video\//i.test(String(req.headers["content-type"] || ""))) fail(415, "err_video_type");
     } else if (method !== "GET" && method !== "HEAD") {
-      // بس JSON — ده كمان بيمنع أي موقع تاني إنه يبعت طلبات باسم المستخدم (CSRF)
       const type = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
       if (type !== "application/json") fail(415, "err_generic");
       body = await readBody(req);
@@ -658,8 +592,7 @@ async function handleApi(req, res, pathname) {
     const store = await getStore();
     const query = new URL(req.url || "/", "http://localhost").searchParams;
     const out = await found.fn({ req, res, body, store, params: found.params, query });
-    if (out && out.handled) return; // الـ route رد بنفسه (زي الفيديو)
-    // ملفات (صور الإعلانات)
+    if (out && out.handled) return;
     if (out && out.raw) {
       res.statusCode = 200;
       res.setHeader("Content-Type", out.type || "application/octet-stream");

@@ -1,18 +1,9 @@
-/* =========================================================
-   صفحة تسجيل الدخول / إنشاء حساب / نسيت كلمة المرور
-   إنشاء الحساب على 3 خطوات:
-     1) نوع الحساب (أدمن / مستثمر / بروكر / مشتري)
-     2) البيانات الشخصية
-     3) التفضيلات (في صفحة preferences)
-   + تسجيل الدخول بـ Google
-   ========================================================= */
 (function () {
   const params = new URLSearchParams(location.search);
   const next = safeNext(params.get("next"));
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   const $ = (id) => document.getElementById(id);
 
-  // لو مسجل دخول بالفعل (والسيرفر أكد) → رجّعه
   if (Auth.current()) {
     Auth.refresh().then((user) => {
       if (!user) return;
@@ -21,18 +12,14 @@
     });
   }
 
-  /* --- إيد بتسلّم جنب "أهلاً بيك تاني" --- */
   document.querySelector("#loginForm h1").insertAdjacentHTML("beforeend", waveIcon());
 
-  /* --- فيديو الخلفية في الجانب --- */
   if (matchMedia("(min-width: 901px)").matches) setupHeroVideo($("authVideo"), $("authVideoToggle"));
 
-  /* --- Side list --- */
   $("authSideList").innerHTML = [
     [ICONS.bolt, "auth_side_1"], [ICONS.star, "auth_side_2"], [ICONS.shield, "auth_side_3"],
   ].map(([icon, key]) => `<li><span>${icon}</span>${esc(t(key))}</li>`).join("");
 
-  /* --- Role picker (4 أنواع) --- */
   const ROLES = [
     { key: "buyer", icon: ICONS.key },
     { key: "investor", icon: ICONS.chart },
@@ -53,11 +40,9 @@
   $("rolePicker").addEventListener("change", syncAdminField);
   syncAdminField();
 
-  /* --- الحي (أحياء بورسعيد + خارج بورسعيد) --- */
   $("suCity").innerHTML = `<option value="">${esc(t("choose"))}</option>` +
     Object.keys(USER_AREAS).map((k) => `<option value="${k}">${esc(cityName(k))}</option>`).join("");
 
-  /* --- Password show/hide --- */
   document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
     btn.innerHTML = ICONS.eye;
     btn.setAttribute("aria-label", t("l_password"));
@@ -67,7 +52,6 @@
     });
   });
 
-  /* --- Views & tabs --- */
   const viewMain = $("viewMain");
   const viewForgot = $("viewForgot");
   const loginForm = $("loginForm");
@@ -100,7 +84,6 @@
   window.addEventListener("hashchange", fromHash);
   fromHash();
 
-  /* --- Helpers --- */
   function showError(form, key) {
     const box = form.querySelector("[data-error]");
     box.textContent = t(key);
@@ -112,7 +95,6 @@
     form.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
   }
   function mark(input) { input.classList.add("invalid"); input.focus(); }
-  // الزرار بيتقفل لحد ما السيرفر يرد (عشان محدش يدوس مرتين)
   async function busy(form, fn) {
     const btn = form.querySelector('button[type="submit"]:not(.hidden)');
     if (form.dataset.busy) return;
@@ -128,7 +110,6 @@
     location.href = next;
   }
 
-  /* --- Login --- */
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearError(loginForm);
@@ -146,12 +127,9 @@
     });
   });
 
-  /* =======================================================
-     Signup (خطوتين هنا + التفضيلات في صفحة لوحدها)
-     ======================================================= */
   let step = 1;
-  let googleProfile = null; // لو جاي من Google
-  let googleCredential = ""; // التوكن بتاع Google (السيرفر بيتأكد منه تاني وقت إنشاء الحساب)
+  let googleProfile = null;
+  let googleCredential = "";
 
   function setStep(n) {
     step = n;
@@ -169,7 +147,6 @@
   function validateStep1() {
     const role = selectedRole();
     if (!role) { showError(signupForm, "err_role"); return false; }
-    // الكود نفسه بيتراجع على السيرفر وقت إنشاء الحساب
     if (role === "admin" && !$("suAdminCode").value.trim()) {
       mark($("suAdminCode"));
       showError(signupForm, "err_admin_code");
@@ -187,7 +164,6 @@
   signupForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     clearError(signupForm);
-    // Enter في الخطوة الأولى = التالي
     if (step === 1) { if (validateStep1()) setStep(2); return; }
 
     const name = $("suName");
@@ -230,7 +206,6 @@
     await busy(signupForm, async () => {
       try {
         await Auth.register(payload);
-        // الخطوة 3: التفضيلات
         sessionStorage.setItem("aqarak_flash", t("account_created"));
         location.href = `preferences?welcome=1&next=${encodeURIComponent(next)}`;
       } catch (err) {
@@ -244,9 +219,6 @@
 
   setStep(1);
 
-  /* --- Forgot password ---
-     السيرفر بيبعت كود من 6 أرقام على الإيميل.
-     على جهازك (من غير إعداد إيميل) الكود بيظهر على الشاشة للتجربة. */
   const forgotForm = $("forgotForm");
   let resetEmail = "";
   forgotForm.addEventListener("submit", async (e) => {
@@ -297,9 +269,6 @@
     });
   });
 
-  /* =======================================================
-     Google Sign-In
-     ======================================================= */
   const clientId = ((window.AQARAK_CONFIG && AQARAK_CONFIG.GOOGLE_CLIENT_ID) || "").trim();
   const hosts = document.querySelectorAll(".google-host");
   const canUseGoogle = clientId && location.protocol.startsWith("http");
@@ -313,7 +282,6 @@
     });
   }
 
-  // مستخدم جديد من Google → يكمّل نفس خطوات التسجيل (من غير إيميل وباسورد)
   function startGoogleSignup(profile, credential) {
     googleProfile = profile;
     googleCredential = credential;
@@ -331,7 +299,6 @@
     setStep(1);
   }
 
-  // السيرفر بيتأكد من التوكن عند Google: حساب موجود → دخول، جديد → يكمّل التسجيل
   async function onGoogleCredential(response) {
     try {
       const data = await Auth.google(response.credential);

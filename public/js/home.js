@@ -1,10 +1,6 @@
-/* =========================================================
-   الصفحة الرئيسية
-   ========================================================= */
 (function () {
   let all = Listings.all();
 
-  /* --- Search box --- */
   let mode = "buy";
   const citySel = document.getElementById("hsCity");
   const typeSel = document.getElementById("hsType");
@@ -29,10 +25,8 @@
     location.href = `properties?${params}`;
   });
 
-  /* --- Hero video background --- */
   setupHeroVideo(document.getElementById("heroVideo"), document.getElementById("videoToggle"));
 
-  /* --- Hero floating cards --- */
   document.getElementById("heroFloat1").innerHTML =
     `<span class="ico">${icon("shield", "font-size:18px")}</span>
      <div>${esc(t("float_verified"))}<small>${esc(t("float_verified_d"))}</small></div>`;
@@ -40,10 +34,8 @@
     `<span class="ico">${icon("bolt", "font-size:18px")}</span>
      <div>${esc(t("float_new"))}<small>${esc(t("float_new_d"))}</small></div>`;
 
-  /* --- الأقسام اللي بتعتمد على الإعلانات (بتتعاد لما إعلانات جديدة توصل من السيرفر) --- */
   function renderListingSections() {
   all = Listings.all();
-  /* --- Stats (محسوبة من البيانات الحقيقية) --- */
   const usedCities = new Set(all.map((l) => l.city)).size;
   const usedTypes = new Set(all.map((l) => l.type)).size;
   document.getElementById("stats").innerHTML = [
@@ -53,7 +45,6 @@
   ].map(([icon, n, label]) => `
     <div class="stat"><span class="ico">${icon}</span><div><span class="lbl">${esc(label)}</span><strong>${fmtNum(n)}</strong></div></div>`).join("");
 
-  /* --- Categories --- */
   document.getElementById("categories").innerHTML = Object.keys(TYPES).map((k) => {
     const n = all.filter((l) => l.type === k).length;
     return `<a class="cat-card" href="properties?mode=buy&type=${k}">
@@ -63,7 +54,6 @@
       </a>`;
   }).join("");
 
-  /* --- Recommended for you (لو المستخدم حدد تفضيلاته) --- */
   const me = Auth.current();
   if (me) {
     const recSection = document.getElementById("recSection");
@@ -79,7 +69,6 @@
         ? recs.map((x) => propCard(x.l)).join("")
         : `<div class="empty" style="grid-column:1/-1">${ICONS.search}<div>${esc(t("no_rec"))}</div></div>`;
     } else if (recHost) {
-      // لسه محددش تفضيلات → دعوة يحددها
       recSection.querySelector(".section-head").classList.add("hidden");
       recHost.outerHTML = `
         <div class="prefs-cta">
@@ -90,7 +79,6 @@
     }
   }
 
-  /* --- Featured --- */
   const featured = [...all]
     .sort((a, b) => (Moderation.isFeatured(b) ? 1 : 0) - (Moderation.isFeatured(a) ? 1 : 0) || String(b.createdAt).localeCompare(String(a.createdAt)))
     .slice(0, 6);
@@ -99,7 +87,6 @@
   renderListingSections();
   document.addEventListener("listings:changed", renderListingSections);
 
-  /* --- Roles --- */
   const roles = [
     { key: "broker", icon: ICONS.tag, f: ["broker_f1", "broker_f2", "broker_f3"] },
     { key: "buyer", icon: ICONS.key, f: ["buyer_f1", "buyer_f2", "buyer_f3"] },

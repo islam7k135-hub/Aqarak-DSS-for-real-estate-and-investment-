@@ -1,8 +1,3 @@
-/* =========================================================
-   صفحة الرسايل — محادثة مباشرة بين المشتري وصاحب الإعلان (بروكر)
-   - المحادثة بتبدأ من زرار "ابعت رسالة" في صفحة العقار
-   - الرسايل الجديدة بتظهر لوحدها (بنسأل السيرفر كل 3 ثواني والمحادثة مفتوحة)
-   ========================================================= */
 (function () {
   const $ = (id) => document.getElementById(id);
   const me = Auth.current();
@@ -29,7 +24,6 @@
     <strong>${esc(t("chat_pick"))}</strong>
     <small>${esc(t("chat_pick_sub"))}</small>`;
 
-  /* --- قايمة المحادثات --- */
   function renderList() {
     $("chatItems").innerHTML = chats.length
       ? chats.map((c) => `
@@ -57,10 +51,9 @@
       chats = (await Api.call("GET", "/api/chats")).chats;
       renderList();
       if (activeId && !chats.some((c) => c.id === activeId)) closeThread();
-    } catch (e) { /* النت فاصل */ }
+    } catch (e) {  }
   }
 
-  /* --- المحادثة المفتوحة --- */
   function msgTime(iso) {
     const d = new Date(iso);
     const today = new Date().toDateString() === d.toDateString();
@@ -115,7 +108,6 @@
     $("chatOpen").classList.add("hidden");
     renderList();
   }
-  // رسايل جديدة بس (بعد آخر رسالة عندنا)
   async function pollThread(first) {
     const id = activeId;
     if (!id) return;
@@ -139,7 +131,6 @@
     }
   }
 
-  /* --- إرسال --- */
   const input = $("chatInput");
   const grow = () => {
     input.style.height = "auto";
@@ -148,7 +139,6 @@
   };
   input.addEventListener("input", grow);
   input.addEventListener("keydown", (e) => {
-    // Enter = إرسال، Shift+Enter = سطر جديد
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("chatForm").requestSubmit(); }
   });
   $("chatForm").addEventListener("submit", async (e) => {
@@ -182,7 +172,6 @@
     }
   });
 
-  /* --- أحداث --- */
   $("chatItems").addEventListener("click", (e) => {
     const b = e.target.closest("[data-chat]");
     if (b && b.dataset.chat !== activeId) openThread(b.dataset.chat);
@@ -194,7 +183,6 @@
     if (id && Listings.get(id)) openDetails(id);
   });
 
-  // أول ما الصفحة تفتح
   (async () => {
     $("chatItems").innerHTML = `<div class="chat-list-empty"><small>${esc(t("loading"))}</small></div>`;
     await loadList();

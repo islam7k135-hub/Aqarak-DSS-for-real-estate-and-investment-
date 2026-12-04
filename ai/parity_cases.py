@@ -1,12 +1,3 @@
-"""
-parity_cases.py - makes random test requests, runs them through the ORIGINAL estimate.py, and saves the
-answers so ai/check_parity.js can prove the site's Node version gives the same numbers.
-
-    python ai/parity_cases.py "C:\\path\\to\\Housing market AI" 3000
-
-The first argument is the folder that has estimate.py and models/price_models.joblib.
-Writes ai/parity_cases.json (not needed on the site; it is only for the check).
-"""
 from __future__ import annotations
 
 import json
@@ -17,7 +8,7 @@ from pathlib import Path
 
 ai_dir, n_cases = Path(sys.argv[1]).resolve(), int(sys.argv[2]) if len(sys.argv) > 2 else 2000
 sys.path.insert(0, str(ai_dir))
-import estimate as E  # noqa: E402  (the original service, unchanged)
+import estimate as E
 
 OUT = Path(__file__).resolve().parent / "parity_cases.json"
 rng = random.Random(20261201)
@@ -51,7 +42,7 @@ def messy(name):
     if r < 0.25:
         return f"El {name.title()} City"
     if r < 0.30:
-        return name + "x"  # unknown name -> warning
+        return name + "x"
     return name
 
 

@@ -1,48 +1,19 @@
-// =========================================================
-// API الإعلانات والمفضلة والإشعارات والمحادثات والبحث المحفوظ
-//
-//  GET    /api/listings                كل الإعلانات الحقيقية + حالة الإخفاء/التمييز/التوثيق
-//  POST   /api/listings                (بروكر/أدمن) إعلان جديد (صور + صورة 360 اختيارية)
-//  PATCH  /api/listings/:id            (صاحب الإعلان/أدمن) تعديل السعر
-//  DELETE /api/listings/:id            (صاحب الإعلان/أدمن) حذف
-//  GET    /api/media/:id/:slot         صور الإعلان (0..5 أو pano)
-//  PATCH  /api/admin/moderation/:id    (أدمن) إخفاء / تمييز / توثيق
-//  GET    /api/favorites               مفضلتي
-//  POST   /api/favorites/:id           إضافة للمفضلة
-//  DELETE /api/favorites/:id           شيل من المفضلة
-//  GET    /api/notifications           إشعاراتي + عدد المحادثات اللي فيها رسايل جديدة
-//  POST   /api/notifications/read      تعليم إشعار (أو الكل) كمقروء
-//  GET    /api/chats                   محادثاتي
-//  POST   /api/chats                   ابدأ محادثة مع صاحب إعلان
-//  GET    /api/chats/:id/messages      رسايل محادثة (?after=تاريخ لرسايل أحدث بس)
-//  POST   /api/chats/:id/messages      ابعت رسالة
-//  GET    /api/searches                عمليات البحث المحفوظة
-//  POST   /api/searches                احفظ بحث (بيجيلك إشعار لما ينزل عقار مطابق)
-//  DELETE /api/searches/:id            امسح بحث محفوظ
-// =========================================================
-//  PUT    /api/listings/:id            (صاحب الإعلان/أدمن) تعديل الإعلان كله (بيانات + صور + 360 + فيديو)
-//  GET    /api/dashboard               أرقام لوحة المستخدم (مرات الحفظ والمحادثات لكل عقار من عقاراته)
-//  GET    /api/uploads/config          الفيديو متاح ازاي (Blob / على الجهاز / يوتيوب بس)
-//  POST   /api/uploads/blob            تصريح رفع فيديو لـ Vercel Blob
-//  POST   /api/uploads/video           رفع فيديو (على الجهاز بس)
-//  GET    /api/video/:file             عرض فيديو (على الجهاز بس)
 const crypto = require("crypto");
 const video = require("./video");
 
-const POSTER_ROLES = ["broker", "investor", "admin"]; // اللي يقدروا ينشروا إعلانات
+const POSTER_ROLES = ["broker", "investor", "admin"];
 const TYPES = ["apartment", "villa", "duplex", "chalet", "office", "land"];
 const CITIES = ["east", "arab", "manakh", "zohour", "dawahy", "south", "west", "portfouad"];
-const SEED_RE = /^[sg]\d{1,4}$/; // العقارات التجريبية (موجودة في كود الموقع مش في قاعدة البيانات)
+const SEED_RE = /^[sg]\d{1,4}$/;
 const IMG_RE = /^data:(image\/(?:jpeg|png|webp));base64,([a-z0-9+/=]+)$/i;
 const MAX_IMAGES = 6;
-const MAX_IMAGE_CHARS = 420 * 1024;     // ~300 KB لكل صورة
-const MAX_PANO_CHARS = 2700 * 1024;     // ~2 MB لصورة الـ 360
+const MAX_IMAGE_CHARS = 420 * 1024;
+const MAX_PANO_CHARS = 2700 * 1024;
 const MAX_SEARCHES = 10;
 
 const newId = (p) => `${p}_${Date.now().toString(36)}${crypto.randomBytes(4).toString("hex")}`;
 const now = () => new Date().toISOString();
 
-/* ---------- مدى تطابق العقار مع تفضيلات المستخدم (نفس اللي في الموقع) ---------- */
 function matchScore(l, prefs) {
   if (!prefs) return 0;
   let score = 0;
@@ -51,7 +22,6 @@ function matchScore(l, prefs) {
     if ((prefs.purpose === "buy" ? "sale" : "rent") !== l.purpose) return 0;
     score += 2; max += 2;
   }
-  // Array.isArray: تفضيلات قديمة متخزّنة بشكل غلط متوقّعش نشر الإعلانات
   if (Array.isArray(prefs.types) && prefs.types.length) { max += 3; if (prefs.types.includes(l.type)) score += 3; }
   if (Array.isArray(prefs.cities) && prefs.cities.length) { max += 3; if (prefs.cities.includes(l.city)) score += 3; }
   const budgetApplies = prefs.purpose !== "both" || l.purpose === "sale";
@@ -63,7 +33,6 @@ function matchScore(l, prefs) {
   return max ? score / max : 0;
 }
 
-/* ---------- هل العقار مطابق لبحث محفوظ؟ ---------- */
 function matchesSearch(l, c) {
   if ((c.mode === "rent" ? "rent" : "sale") !== l.purpose) return false;
   if (c.city && l.city !== c.city) return false;
@@ -82,7 +51,6 @@ function matchesSearch(l, c) {
 module.exports = function features(h) {
   const { fail, requireUser, str, limit } = h;
 
-  /* ---------- مساعدات ---------- */
   async function notify(store, userId, kind, vars = {}, listingId = null) {
     if (!userId) return;
     await store.insert("notifications", {
@@ -140,7 +108,6 @@ module.exports = function features(h) {
     if (!m) fail(400, "err_generic");
     return { mime: m[1].toLowerCase(), data: m[2] };
   }
-  // العقار موجود؟ (تجريبي أو حقيقي)
   async function listingExists(store, id) {
     if (typeof id !== "string" || id.length > 60) return null;
     if (SEED_RE.test(id)) return { seed: true };
@@ -153,7 +120,6 @@ module.exports = function features(h) {
     if (l.owner_id !== me.id && me.role !== "admin") fail(403, "err_forbidden");
     return l;
   }
-  // سعر جديد → يتسجل في سجل السعر، ولو نزل اللي حافظينه في المفضلة بيجيلهم إشعار
   async function changePrice(store, l, price) {
     if (price === l.price) return;
     const t = now();
@@ -183,12 +149,11 @@ module.exports = function features(h) {
       store.remove("moderation", { listing_id: id }),
     ]);
   }
-  // عقار جديد → بلّغ اللي عندهم بحث محفوظ مطابق، وبعدهم اللي تفضيلاتهم مطابقة
   async function alertMatches(store, l) {
     const [users, searches] = await Promise.all([store.listUsers(), store.find("saved_searches")]);
     const done = new Set([l.owner_id]);
     const vars = { title: l.title, area: l.city, price: l.price, purpose: l.purpose };
-    const safe = (fn) => { try { return fn(); } catch (e) { return false; } }; // بيانات واحد بايظة متوقّعش الباقي
+    const safe = (fn) => { try { return fn(); } catch (e) { return false; } };
     for (const s of searches) {
       if (done.has(s.user_id) || !safe(() => matchesSearch(l, s.criteria || {}))) continue;
       done.add(s.user_id);
@@ -243,11 +208,7 @@ module.exports = function features(h) {
   }
   const publicSearch = (s) => ({ id: s.id, name: s.name, criteria: s.criteria || {}, createdAt: s.created_at });
 
-  /* =========================================================
-     الـ Routes
-     ========================================================= */
   const routes = {
-    /* ----- الإعلانات ----- */
     async "GET /api/listings"({ req, store }) {
       const me = await requireUser(req, store);
       const [rows, mods, hist] = await Promise.all([
@@ -290,7 +251,6 @@ module.exports = function features(h) {
       return { status: 201, data: { listing: publicListing(row, [hrow]) } };
     },
 
-    // تعديل السعر بس (من "عقاراتي")
     async "PATCH /api/listings/:id"({ req, body, store, params }) {
       const me = await requireUser(req, store);
       const l = await ownListing(store, me, params.id);
@@ -299,15 +259,13 @@ module.exports = function features(h) {
       return { listing: await freshListing(store, l.id) };
     },
 
-    // تعديل الإعلان كله — الصور: "keep:<رقم>" للصورة القديمة أو data:image جديدة بالترتيب
-    // pano / video: "keep" = زي ما هو، null = امسح، قيمة جديدة = بدّل
     async "PUT /api/listings/:id"({ req, body, store, params }) {
       const me = await requireUser(req, store);
       const l = await ownListing(store, me, params.id);
       await limit(`listing-edit:${me.id}`, 60, 60 * 60 * 1000);
       const fields = cleanListing(body);
       const patch = { ...fields, updated_at: now(), media_v: Date.now().toString(36) };
-      delete patch.price; // السعر بيتغيّر تحت عشان يتسجل في سجل السعر
+      delete patch.price;
 
       if (Array.isArray(body.images)) {
         const old = {};
@@ -354,7 +312,6 @@ module.exports = function features(h) {
       return { raw: Buffer.from(m.data, "base64"), type: m.mime, cache: "public, max-age=31536000, s-maxage=31536000, immutable" };
     },
 
-    /* ----- الإخفاء / التمييز / التوثيق (أدمن) ----- */
     async "PATCH /api/admin/moderation/:id"({ req, body, store, params }) {
       const me = await requireUser(req, store);
       if (me.role !== "admin") fail(403, "err_forbidden");
@@ -370,7 +327,6 @@ module.exports = function features(h) {
         featured: "featured" in patch ? patch.featured : cur.featured ?? null,
         verified: "verified" in patch ? patch.verified : cur.verified ?? null,
       });
-      // صاحب الإعلان (لو حقيقي) يعرف
       if (!found.seed) {
         const l = found.listing;
         const kinds = [];
@@ -382,7 +338,6 @@ module.exports = function features(h) {
       return { ok: true };
     },
 
-    /* ----- المفضلة ----- */
     async "GET /api/favorites"({ req, store }) {
       const me = await requireUser(req, store);
       const rows = await store.find("favorites", { user_id: me.id }, { order: "created_at ASC" });
@@ -396,7 +351,6 @@ module.exports = function features(h) {
       const had = await store.get("favorites", { user_id: me.id, listing_id: params.id });
       if (!had) {
         await store.upsert("favorites", { user_id: me.id, listing_id: params.id, created_at: now() });
-        // إشعار واحد بس لكل شخص على نفس العقار في اليوم (عشان محدش يغرق صاحب الإعلان بالضغط على القلب)
         if (!found.seed && found.listing.owner_id !== me.id && (await store.hit(`favn:${me.id}:${params.id}`, 864e5)) === 1) {
           await notify(store, found.listing.owner_id, "fav", { title: found.listing.title }, params.id);
         }
@@ -409,7 +363,6 @@ module.exports = function features(h) {
       return { ok: true };
     },
 
-    /* ----- الإشعارات ----- */
     async "GET /api/notifications"({ req, store }) {
       const me = await requireUser(req, store);
       const [list, unread, chats] = await Promise.all([
@@ -430,7 +383,6 @@ module.exports = function features(h) {
       return { ok: true };
     },
 
-    /* ----- المحادثات ----- */
     async "GET /api/chats"({ req, store }) {
       const me = await requireUser(req, store);
       const list = (await myChats(store, me)).map((c) => publicChat(c, me))
@@ -463,8 +415,7 @@ module.exports = function features(h) {
       const after = query.get("after");
       let msgs = await store.find("messages", { conversation_id: c.id }, { order: "created_at ASC" });
       if (after) msgs = msgs.filter((m) => m.created_at > after);
-      msgs = msgs.slice(-200); // آخر 200 رسالة بس في المرة الواحدة
-      // اتقرت (بنكتب في قاعدة البيانات بس لو فيه رسايل جديدة فعلاً)
+      msgs = msgs.slice(-200);
       let fresh = c;
       if (publicChat(c, me).unread) {
         const readKey = c.buyer_id === me.id ? "buyer_read_at" : "seller_read_at";
@@ -485,7 +436,6 @@ module.exports = function features(h) {
       return { status: 201, data: { message: publicMsg(m, me) } };
     },
 
-    /* ----- لوحة المستخدم: أرقام عقاراته ----- */
     async "GET /api/dashboard"({ req, store }) {
       const me = await requireUser(req, store);
       const [mine, sellerChats] = await Promise.all([
@@ -506,7 +456,6 @@ module.exports = function features(h) {
       return { listings: stats };
     },
 
-    /* ----- الفيديو ----- */
     async "GET /api/uploads/config"({ req, store }) {
       await requireUser(req, store);
       return { video: video.mode(), maxMB: video.MAX_MB, types: Object.keys(video.TYPES) };
@@ -518,7 +467,6 @@ module.exports = function features(h) {
       await limit(`blob:${me.id}`, 30, 60 * 60 * 1000);
       try { return await video.blobToken(req, body, me.id); } catch (e) { return fail(400, "err_video"); }
     },
-    // على الجهاز بس: الطلب نفسه هو ملف الفيديو (مش JSON)
     async "POST /api/uploads/video"({ req, store }) {
       const me = await requireUser(req, store);
       if (!POSTER_ROLES.includes(me.role)) fail(403, "err_forbidden");
@@ -531,7 +479,6 @@ module.exports = function features(h) {
       return { handled: true };
     },
 
-    /* ----- البحث المحفوظ ----- */
     async "GET /api/searches"({ req, store }) {
       const me = await requireUser(req, store);
       const rows = await store.find("saved_searches", { user_id: me.id }, { order: "created_at DESC" });
@@ -553,7 +500,6 @@ module.exports = function features(h) {
     },
   };
 
-  /* ---------- أحداث من باقي الـ API (الحسابات) ---------- */
   const hooks = {
     async onRegister(store, user) {
       await notify(store, user.id, "welcome");
@@ -567,7 +513,6 @@ module.exports = function features(h) {
       await store.update("conversations", { buyer_id: userId }, { buyer_name: name });
       await store.update("conversations", { seller_id: userId }, { seller_name: name });
     },
-    // حذف الحساب: إعلاناته ومفضلته وإشعاراته ومحادثاته وبحثه المحفوظ
     async purgeUser(store, userId) {
       const mine = await store.find("listings", { owner_id: userId });
       for (const l of mine) await removeListing(store, l.id);

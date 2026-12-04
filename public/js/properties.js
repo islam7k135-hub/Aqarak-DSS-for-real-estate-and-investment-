@@ -1,6 +1,3 @@
-/* =========================================================
-   صفحة العقارات (شراء / إيجار) مع الفلاتر
-   ========================================================= */
 (function () {
   const params = new URLSearchParams(location.search);
   const user = Auth.current();
@@ -19,7 +16,6 @@
 
   const $ = (id) => document.getElementById(id);
 
-  /* --- Build controls --- */
   $("fCity").innerHTML = `<option value="">${esc(t("any_city"))}</option>` +
     Object.keys(CITIES).map((k) => `<option value="${k}">${esc(cityName(k))}</option>`).join("");
   $("fType").innerHTML = `<option value="">${esc(t("any_type"))}</option>` +
@@ -30,7 +26,6 @@
   const sorts = [["new", "sort_new"], ["price_asc", "sort_price_asc"], ["price_desc", "sort_price_desc"], ["area", "sort_area"]];
   if (hasPrefs(user)) sorts.unshift(["match", "sort_match"]);
 
-  // أزرار سريعة لنوع العقار (فيلا، شقة، ...)
   $("typeChips").innerHTML = [["", t("any_type"), ICONS.list], ...Object.keys(TYPES).map((k) => [k, typeName(k), ICONS[TYPE_ICON[k]]])]
     .map(([k, label, icon]) => `<button type="button" data-type="${k}">${icon}<span>${esc(label)}</span></button>`).join("");
   if (user && (user.role === "investor" || user.role === "admin")) sorts.push(["yield", "sort_yield"]);
@@ -42,7 +37,6 @@
   $("closeFilters").innerHTML = ICONS.close;
   $("favsWrap").classList.toggle("hidden", !user);
 
-  // قيم البداية من الرابط
   $("fCity").value = state.city;
   $("fType").value = state.type;
   $("fMin").value = state.min;
@@ -52,7 +46,6 @@
   $("fFavs").checked = state.favs;
   $("fPano").checked = state.pano;
 
-  /* --- Filtering --- */
   function filtered() {
     const favList = state.favs ? Favs.list() : null;
     const q = state.q.trim().toLowerCase();
@@ -96,14 +89,13 @@
     history.replaceState(null, "", `${location.pathname}?${p}`);
   }
 
-  // العقارات بتظهر 24 ورا بعض، وزرار "عرض المزيد" يجيب الباقي
   const PAGE = 24;
   let limit = PAGE;
   $("results").insertAdjacentHTML("afterend", `<div class="more-wrap hidden" id="moreWrap"><button type="button" class="btn btn-outline" id="moreBtn"></button></div>`);
   $("moreBtn").addEventListener("click", () => { limit += PAGE; render(true); });
 
   function render(more) {
-    if (more !== true) limit = PAGE; // أي تغيير في الفلاتر يرجّع لأول صفحة
+    if (more !== true) limit = PAGE;
     $("pageTitle").textContent = state.favs ? t("my_favs") : t(state.mode === "rent" ? "props_title_rent" : "props_title_buy");
     $("modeSeg").classList.toggle("hidden", state.favs);
     document.querySelectorAll("#modeSeg [data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === state.mode));
@@ -127,9 +119,6 @@
     syncUrl();
   }
 
-  /* =======================================================
-     البحث المحفوظ — بيجيلك إشعار لما ينزل عقار مطابق
-     ======================================================= */
   let searches = [];
   $("ssIco").outerHTML = ICONS.bellRing;
   $("saveSearch").innerHTML = `${ICONS.bellPlus}<span>${esc(t("ss_save"))}</span>`;
@@ -139,7 +128,6 @@
     min: Number(state.min) || 0, max: Number(state.max) || 0, beds: Number(state.beds) || 0,
     q: state.q.trim(), pano: state.pano,
   });
-  // وصف البحث بكلام: "شقة · حي الشرق · للبيع · لحد 3,000,000"
   function describe(c) {
     const parts = [c.type ? typeName(c.type) : t("any_type"), c.city ? cityName(c.city) : t("any_city"), t(c.mode === "rent" ? "for_rent" : "for_sale")];
     if (c.min && c.max) parts.push(`${fmtNum(c.min)} – ${fmtNum(c.max)}`);
@@ -162,7 +150,7 @@
       : `<p class="ss-empty">${esc(t("ss_empty"))}</p>`;
   }
   async function loadSearches() {
-    try { searches = (await Api.call("GET", "/api/searches")).searches; } catch (e) { /* ignore */ }
+    try { searches = (await Api.call("GET", "/api/searches")).searches; } catch (e) {  }
     renderSearches();
   }
 
@@ -236,7 +224,6 @@
     window.scrollTo({ top: $("results").getBoundingClientRect().top + window.scrollY - 140, behavior: "smooth" });
   });
 
-  /* --- Events --- */
   document.querySelectorAll("#modeSeg [data-mode]").forEach((b) => {
     b.addEventListener("click", () => { state.mode = b.dataset.mode; render(); });
   });
@@ -269,15 +256,12 @@
     render();
   });
 
-  // فلاتر الموبايل
   const filters = $("filters");
   $("openFilters").addEventListener("click", () => filters.classList.add("open"));
   $("closeFilters").addEventListener("click", () => filters.classList.remove("open"));
   $("applyFilters").addEventListener("click", () => filters.classList.remove("open"));
 
-  // لو المستخدم شال عقار من المفضلة وهو بيعرض المفضلة بس
   document.addEventListener("favs:changed", () => { if (state.favs) render(true); });
-  // الإعلانات الجديدة وصلت من السيرفر → اعرضها (من غير ما نرجّع لأول الصفحة)
   document.addEventListener("listings:changed", () => render(true));
 
   render();

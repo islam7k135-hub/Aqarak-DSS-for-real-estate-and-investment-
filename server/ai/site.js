@@ -1,26 +1,9 @@
-// =========================================================
-// ربط الذكاء الاصطناعي بالموقع: بيحوّل بيانات إعلان في بورسعيد لطلب يفهمه الموديل
-//
-// وضعين:
-// 1) الموديل فيه بيانات بورسعيد (بعد ما يتدرّب عليها ويتصدّر بـ ai/export_model.py):
-//    التقدير بيتحسب على بورسعيد والحي نفسه مباشرة.
-// 2) الموديل لسه مفيهوش بورسعيد (الوضع الحالي) — "تقدير تقريبي":
-//    الموديل بيحسب العقار كأنه في مدينة شبهها (PROXY_CITY = إسكندرية: مدينة ساحلية كبيرة
-//    فيها بيانات بيع وإيجار)، فبيطلّع أثر النوع والمساحة والأوض زي ما اتعلمه هناك،
-//    وبعدين الرقم بيتظبط على مستوى أسعار الحي في بورسعيد (PS_DISTRICT_M2 تحت).
-//
-// لو أسماء الأحياء في الداتا الجديدة مختلفة: افتح /api/ai/status هتلاقي كل حي اتعرف ولا لأ،
-// وضيف الاسم اللي في الداتا تحت في DISTRICT_NAMES.
-// =========================================================
 const E = require("./estimator");
 
-// أنواع الموقع ← أنواع الموديل (المكتب مش موجود في الموديل)
 const TYPE_TO_MODEL = { apartment: "Apartment", villa: "Villa", duplex: "Duplex", chalet: "Chalet", land: "Land" };
 
-// اسم بورسعيد زي ما ممكن يكون مكتوب في الداتا
 const CITY_NAMES = ["port said", "port saeed", "portsaid", "bur said", "bur saeed", "port said governorate"];
 
-// أحياء الموقع ← الأسماء اللي ممكن تكون في الداتا (أول اسم موجود هو اللي بيتستخدم)
 const DISTRICT_NAMES = {
   east:      ["sharq", "sharq district", "al sharq", "east", "east district", "hay sharq", "port said east"],
   arab:      ["arab", "arab district", "al arab", "hay arab"],
@@ -34,12 +17,8 @@ const DISTRICT_NAMES = {
 const SITE_DISTRICTS = Object.keys(DISTRICT_NAMES);
 const PS_BOX = { minLat: 31.0, maxLat: 31.5, minLng: 32.0, maxLng: 32.6 };
 
-// ---- التقدير التقريبي (لحد ما ييجي موديل فيه بورسعيد)
 const PROXY_CITY = "alexandria";
-// سعر متر الشقة (بيع) في كل حي في بورسعيد بالجنيه — نفس جدول الأحياء اللي الموقع بيستخدمه (public/js/data.js).
-// لو الأسعار اتغيّرت في السوق، عدّلها هنا والتقدير كله بيتظبط عليها.
 const PS_DISTRICT_M2 = { east: 32000, portfouad: 30000, arab: 24000, zohour: 22000, manakh: 19000, dawahy: 18000, west: 15000, south: 14000 };
-// الشقة المرجعية اللي بنقارن بيها المدينتين
 const REF = { property_type: "Apartment", size_sqm: 120, bedrooms: 3, bathrooms: 2 };
 
 const firstKnown = (names, set) => names.map(E.normName).find((n) => n && set.has(n)) || null;
@@ -49,7 +28,6 @@ function resolveAll() {
   if (cache) return cache;
   const b = E.getBundle();
   const out = {};
-  // سعر متر الشقة المرجعية في مدينة المقارنة (بيع) — الأساس اللي بنظبط عليه
   let proxyRefM2 = null;
   if (b.sale.choiceSets.city.has(PROXY_CITY)) {
     const r = E.estimatePrice({ purpose: "sale", city: PROXY_CITY, ...REF });
@@ -95,10 +73,9 @@ class SiteError extends Error {
 
 const int0 = (v) => {
   const n = Number(v);
-  return Number.isInteger(n) && n > 0 && n <= 20 ? n : null; // 0 في الموقع معناها "مش مكتوب"
+  return Number.isInteger(n) && n > 0 && n <= 20 ? n : null;
 };
 
-/** body = { purpose, type, city (حي في الموقع), size, beds, baths, lat, lng } */
 function estimateListing(body) {
   const purpose = body.purpose === "rent" ? "rent" : body.purpose === "sale" ? "sale" : null;
   if (!purpose) throw new SiteError(400, "err_generic");
@@ -119,7 +96,7 @@ function estimateListing(body) {
     if (baths !== null) req.bathrooms = baths;
   }
   if (r.proxy) {
-    req.city = PROXY_CITY; // من غير إحداثيات: إحداثيات بورسعيد هتبقى برّه بيانات المدينة دي
+    req.city = PROXY_CITY;
   } else {
     req.city = r.city;
     Object.assign(req, r.districts[body.city] || {});
@@ -137,14 +114,13 @@ function estimateListing(body) {
   let { estimated_price: est, low, high } = res;
   let notes = res.notes.slice();
   if (r.proxy) {
-    // نفس شكل الأسعار اللي الموديل اتعلمه، بس على مستوى أسعار الحي في بورسعيد
     const factor = PS_DISTRICT_M2[body.city] / all.proxyRefM2;
     const step = purpose === "sale" ? 1000 : 100;
     const scale = (x) => Math.max(step, Math.round((x * factor) / step) * step);
     est = scale(est); low = scale(low); high = scale(high);
     notes = notes.filter((n) => n.code !== "loc_unknown");
   } else if (!r.districts[body.city]) {
-    notes.push({ code: "city_level" }); // الحي مش في الداتا → التقدير على مستوى بورسعيد كلها
+    notes.push({ code: "city_level" });
   }
   return {
     purpose,
